@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>SmartTicketKe - Book Your Ticket</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f0f2f5;
+        color: #333;
+    }
+
+    .btn-primary {
+        background-color: #2563eb;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease-in-out;
+        transform: scale(1);
+        outline: none;
+    }
+
+    .btn-primary:hover {
+        background-color: #1d4ed8;
+        transform: scale(1.05);
+    }
+
+    .btn-primary:focus {
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+    }
+
+    .btn-secondary {
+        background-color: #d1d5db;
+        color: #1f2937;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease-in-out;
+        outline: none;
+    }
+
+    .btn-secondary:hover {
+        background-color: #9ca3af;
+    }
+
+    .btn-secondary:focus {
+        box-shadow: 0 0 0 2px rgba(156, 163, 175, 0.5);
+    }
+
+    .btn-success {
+        background-color: #16a34a;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease-in-out;
+        outline: none;
+    }
+
+    .btn-success:hover {
+        background-color: #15803d;
+    }
+
+    .btn-success:focus {
+        box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.5);
+    }
+
+    .seat {
+        width: 3rem;
+        height: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.375rem;
+        cursor: pointer;
+        margin: 0.25rem;
+        font-size: 1.125rem;
+        font-weight: 500;
+        border: 1px solid #ccc;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .seat.available {
+        background-color: #bbf7d0;
+    }
+
+    .seat.available:hover {
+        background-color: #86efac;
+    }
+
+    .seat.booked {
+        background-color: #fca5a5;
+        cursor: not-allowed;
+        opacity: 0.7;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 60%;
+    }
+
+    .seat.selected {
+        background-color: #3b82f6;
+        color: white;
+        transform: scale(1.05);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .bus-layout {
+        background-color: #f9fafb;
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+    }
+
+    .driver-seat {
+        grid-column: span 1 / span 1;
+        background-color: #9ca3af;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        height: 48px;
+        margin: 0.25rem;
+    }
+
+    .entrance-space {
+        grid-column: span 3 / span 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9ca3af;
+        font-size: 0.875rem;
+        height: 48px;
+        margin: 0.25rem;
+    }
+
+    .bus-aisle {
+        grid-column: span 2 / span 2;
+    }
+
+    .bus-row {
+        display: contents;
+    }
+
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in-up {
+        animation: fade-in-up 0.3s ease-out forwards;
+    }
+
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .modal-content {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.3);
+        width: 90%;
+        max-width: 450px;
+        position: relative;
+        text-align: center;
+        animation: fade-in-up 0.3s ease-out forwards;
+    }
+
+    .modal-close-btn {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        color: #6b7280;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .modal-close-btn:hover {
+        color: #374151;
+    }
+
+    #ticket-preview-container {
+        background: linear-gradient(to bottom right, #2563eb, #1e40af);
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        color: white;
+        max-width: 600px;
+        margin: 2rem auto;
+        border: 2px dashed rgba(255, 255, 255, 0.5);
+        transform: rotateX(5deg) rotateY(-5deg);
+        transition: transform 0.3s ease-in-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+    #ticket-preview-container:hover {
+        transform: rotateX(0deg) rotateY(0deg);
+    }
+
+    #ticket-preview-container::before {
+        content: '';
+        position: absolute;
+        top: -20px;
+        left: -20px;
+        right: -20px;
+        bottom: -20px;
+        background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        z-index: 0;
+    }
+
+    #ticket-preview-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .ticket-header {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .ticket-header h3 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        margin-bottom: 0.25rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .ticket-header p {
+        color: #bfdbfe;
+        font-size: 1.125rem;
+    }
+
+    .ticket-details {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+        .ticket-details {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .ticket-details div {
+        background-color: #1d4ed8;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .ticket-details p {
+        color: #dbeafe;
+        font-size: 0.875rem;
+    }
+
+    .ticket-details span {
+        display: block;
+        color: white;
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+
+    .ticket-footer {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #3b82f6;
+    }
+
+    @media (min-width: 768px) {
+        .ticket-footer {
+            flex-direction: row;
+        }
+    }
+
+    .ticket-qr-code {
+        background-color: white;
+        padding: 0.5rem;
+        border-radius: 0.375rem;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+</style>
+</head>
+<body class="bg-gray-100 p-4 min-h-screen flex flex-col items-center">
+
+    <!-- Header -->
+    <header class="w-full bg-blue-700 text-white p-4 text-center shadow-lg rounded-b-xl">
+        <h1 class="text-3xl font-bold">SmartTicketKe</h1>
+        <p class="text-blue-200 text-lg">Fast, reliable and secure bus booking service for travelers across Kenya.</p>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="max-w-4xl w-full mx-auto bg-white p-6 md:p-8 rounded-xl shadow-2xl my-8">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Complete Your Booking</h2>
+
+        <!-- Booking Summary Section -->
+        <section class="bg-blue-50 p-6 rounded-lg border border-blue-200 mb-8 shadow-inner">
+            <h3 class="text-xl font-semibold text-blue-700 mb-4">Trip Details</h3>
+            <div id="bookingDetails" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+                <p><strong>Bus Company:</strong> <span id="summary-company" class="font-bold"></span></p>
+                <p><strong>Route:</strong> <span id="summary-route" class="font-bold"></span></p>
+                <p><strong>Date:</strong> <span id="summary-date" class="font-bold"></span></p>
+                <p><strong>Departure Time:</strong> <span id="summary-time" class="font-bold"></span></p>
+                <p><strong>Base Fare:</strong> KES <span id="summary-price" class="font-bold"></span></p>
+                <p><strong>Selected Seats:</strong> <span id="summary-selected-seats" class="font-bold text-blue-600">None</span></p>
+                <p class="col-span-1 md:col-span-2 text-2xl font-extrabold text-green-700">Total Amount: KES <span id="summary-total-price">0.00</span></p>
+            </div>
+        </section>
+
+        <!-- Passenger Information Form -->
+        <form id="bookingForm" class="space-y-6">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Passenger Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="fullName" class="block text-gray-700 text-sm font-semibold mb-2">Full Name:</label>
+                    <input type="text" id="fullName" required class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" placeholder="Your full name">
+                </div>
+                <div>
+                    <label for="idNumber" class="block text-gray-700 text-sm font-semibold mb-2">ID/Passport Number:</label>
+                    <input type="text" id="idNumber" required class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" placeholder="e.g., 12345678">
+                </div>
+                <div>
+                    <label for="phone" class="block text-gray-700 text-sm font-semibold mb-2">Phone Number (M-Pesa):</label>
+                    <input type="tel" id="phone" required class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" pattern="^07[0-9]{8}$" title="Enter a valid Kenyan mobile number starting with 07" placeholder="e.g., 07XXXXXXXX">
+                </div>
+                <div>
+                    <label for="nextOfKin" class="block text-gray-700 text-sm font-semibold mb-2">Next of Kin Phone Number:</label>
+                    <input type="tel" id="nextOfKin" required class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" pattern="^07[0-9]{8}$" title="Enter a valid Kenyan mobile number starting with 07" placeholder="e.g., 07XXXXXXXX">
+                </div>
+            </div>
+
+            <!-- Seat Selection Section -->
+            <div class="mt-8">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Choose Your Seat(s)</h3>
+                <div class="flex justify-center mb-4 space-x-4 text-sm">
+                    <div class="flex items-center"><span class="w-4 h-4 bg-green-200 rounded-sm mr-2"></span> Available</div>
+                    <div class="flex items-center"><span class="w-4 h-4 bg-blue-500 rounded-sm mr-2"></span> Selected</div>
+                    <div class="flex items-center"><span class="w-4 h-4 bg-red-300 rounded-sm mr-2"></span> Booked</div>
+                </div>
+                <div id="seats-container" class="bus-layout">
+                    <!-- Driver's seat and entrance -->
+                    <div class="driver-seat">Driver</div>
+                    <div class="entrance-space col-span-3">Entrance</div>
+                    <!-- Seats will be rendered here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- M-Pesa Payment Section -->
+            <div class="mt-8">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Payment Information</h3>
+                <div class="flex flex-col md:flex-row items-end gap-4">
+                    <div class="flex-grow">
+                        <label for="mpesaNumber" class="block text-gray-700 text-sm font-semibold mb-2">M-Pesa Payment Number:</label>
+                        <input type="tel" id="mpesaNumber" required class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" pattern="^07[0-9]{8}$" title="Enter a valid Kenyan mobile number starting with 07" placeholder="e.g., 07XXXXXXXX">
+                    </div>
+                    <button type="button" id="simulate-stk-btn" class="btn-success flex-shrink-0 flex items-center justify-center space-x-2">
+                        <img src="Images/mpesa.png" alt="M-Pesa Logo" class="h-6">
+                        <span>Simulate STK Push</span>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="submit-booking-btn" class="btn-primary w-full mt-8" disabled>
+                Submit Booking & Generate Ticket
+            </button>
+        </form>
+    </div>
+
+    <!-- Ticket Preview Section (Initially Hidden) -->
+    <div id="ticket-preview-section" class="hidden w-full">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Your E-Ticket</h2>
+        <div id="ticket-preview-container">
+            <div id="ticket-preview-content">
+                <div class="ticket-header">
+                    <h3>SmartTicketKe</h3>
+                    <p>Your Fast & Reliable Bus Partner</p>
+                </div>
+
+                <div class="ticket-details">
+                    <div>
+                        <p>Bus Company</p>
+                        <span id="ticket-company"></span>
+                    </div>
+                    <div>
+                        <p>Route</p>
+                        <span id="ticket-route"></span>
+                    </div>
+                    <div>
+                        <p>Date</p>
+                        <span id="ticket-date"></span>
+                    </div>
+                    <div>
+                        <p>Departure Time</p>
+                        <span id="ticket-time"></span>
+                    </div>
+                    <div>
+                        <p>Passenger Name</p>
+                        <span id="ticket-passenger-name"></span>
+                    </div>
+                    <div>
+                        <p>Seat Number(s)</p>
+                        <span id="ticket-seat"></span>
+                    </div>
+                    <div class="col-span-1 md:col-span-2">
+                        <p>Amount Paid</p>
+                        <span id="ticket-amount-paid"></span>
+                    </div>
+                    <div class="col-span-1 md:col-span-2">
+                        <p>Booking ID</p>
+                        <span id="ticket-booking-id"></span>
+                    </div>
+                </div>
+
+                <div class="ticket-footer">
+                    <p class="text-blue-200 text-sm">Please present this ticket and your ID during boarding.</p>
+                    <div class="ticket-qr-code">
+                        <img id="ticket-qr-img" src="" alt="QR Code" class="w-24 h-24">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-8 space-x-4">
+            <button id="download-pdf-btn" class="btn-primary">Download PDF Ticket</button>
+            <button id="new-booking-btn" class="btn-secondary">Make Another Booking</button>
+        </div>
+    </div>
+
+    <!-- M-Pesa STK Push Modal -->
+    <div id="stk-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button class="modal-close-btn" onclick="closeSTKModal()">&times;</button>
+            <h3 class="text-2xl font-bold text-blue-700 mb-4">M-Pesa STK Push</h3>
+            <p class="text-gray-700 mb-6">A payment request for <span class="font-bold text-green-600" id="stk-amount"></span> will be sent to <span class="font-bold text-blue-600" id="stk-number"></span>.</p>
+            <p class="text-gray-600 mb-8">Please enter your M-Pesa PIN on your phone to complete the payment.</p>
+            <div id="stk-loading" class="hidden flex items-center justify-center space-x-2">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-700"></div>
+                <p class="text-blue-700 font-semibold">Processing payment...</p>
+            </div>
+            <button id="stk-ok-btn" class="btn-primary mt-4 w-full" onclick="closeSTKModal()">OK</button>
+        </div>
+    </div>
+
+    <!-- Message Box for Alerts -->
+    <div id="message-box" class="fixed bottom-4 right-4 bg-blue-600 text-white px-6 py-3 rounded-lg shadow-lg hidden z-50">
+        <p id="message-text"></p>
+    </div>
+
+    <script>
+        // --- Global State Variables ---
+        let selectedSeats = [];
+        let busDetails = {};
+        const seatPrice = 1200; // Example price per seat (can be dynamic based on busDetails.price)
+        const mockBookedSeats = [3, 7, 12, 18, 20]; // Simulate some already booked seats
+        let isPaymentSimulated = false; // Flag to track if STK push was simulated
+
+        // --- DOM Elements ---
+        const bookingForm = document.getElementById('bookingForm');
+        const seatsContainer = document.getElementById('seats-container');
+        const submitBookingBtn = document.getElementById('submit-booking-btn');
+
+        // Summary elements
+        const summaryCompany = document.getElementById('summary-company');
+        const summaryRoute = document.getElementById('summary-route');
+        const summaryDate = document.getElementById('summary-date');
+        const summaryTime = document.getElementById('summary-time');
+        const summaryPrice = document.getElementById('summary-price');
+        const summarySelectedSeats = document.getElementById('summary-selected-seats');
+        const summaryTotalPrice = document.getElementById('summary-total-price');
+
+        // Passenger inputs
+        const fullNameInput = document.getElementById('fullName');
+        const idNumberInput = document.getElementById('idNumber');
+        const phoneInput = document.getElementById('phone');
+        const nextOfKinInput = document.getElementById('nextOfKin');
+        const mpesaNumberInput = document.getElementById('mpesaNumber');
+        const simulateStkBtn = document.getElementById('simulate-stk-btn');
+
+        // Modals
+        const stkModal = document.getElementById('stk-modal');
+        const stkAmountSpan = document.getElementById('stk-amount');
+        const stkNumberSpan = document.getElementById('stk-number');
+        const stkLoading = document.getElementById('stk-loading');
+        const stkOkBtn = document.getElementById('stk-ok-btn');
+
+        // Message Box
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+
+        // Ticket Preview
+        const ticketPreviewSection = document.getElementById('ticket-preview-section');
+        const ticketCompany = document.getElementById('ticket-company');
+        const ticketRoute = document.getElementById('ticket-route');
+        const ticketDate = document.getElementById('ticket-date');
+        const ticketTime = document.getElementById('ticket-time');
+        const ticketPassengerName = document.getElementById('ticket-passenger-name');
+        const ticketSeat = document.getElementById('ticket-seat');
+        const ticketAmountPaid = document.getElementById('ticket-amount-paid');
+        const ticketBookingId = document.getElementById('ticket-booking-id');
+        const ticketQrImg = document.getElementById('ticket-qr-img');
+        const downloadPdfBtn = document.getElementById('download-pdf-btn');
+        const newBookingBtn = document.getElementById('new-booking-btn');
+
+        // --- Utility Functions ---
+
+        /**
+         * Displays a temporary message box.
+         * @param {string} message - The message to display.
+         * @param {string} type - 'success', 'error', 'info'. Determines color.
+         */
+        function showMessage(message, type = 'info') {
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-blue-600', 'bg-green-600', 'bg-red-600');
+            if (type === 'success') {
+                messageBox.classList.add('bg-green-600');
+            } else if (type === 'error') {
+                messageBox.classList.add('bg-red-600');
+            } else {
+                messageBox.classList.add('bg-blue-600');
+            }
+            messageBox.classList.add('animate-fade-in-up');
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+                messageBox.classList.remove('animate-fade-in-up');
+            }, 3000); // Hide after 3 seconds
+        }
+
+        /**
+         * Renders the seat map based on available, booked, and selected seats.
+         */
+        function renderSeats() {
+            seatsContainer.innerHTML = ''; // Clear previous seats
+
+            // Add driver's seat and entrance area
+            const driverSeatDiv = document.createElement('div');
+            driverSeatDiv.className = 'driver-seat';
+            driverSeatDiv.textContent = 'Driver';
+            seatsContainer.appendChild(driverSeatDiv);
+
+            const entranceSpaceDiv = document.createElement('div');
+            entranceSpaceDiv.className = 'entrance-space';
+            entranceSpaceDiv.textContent = 'Entrance';
+            seatsContainer.appendChild(entranceSpaceDiv);
+
+            // Render 24 seats
+            for (let i = 1; i <= 24; i++) {
+                const seat = document.createElement('button');
+                seat.textContent = i;
+                seat.dataset.seatNumber = i; // Store seat number in data attribute
+
+                if (mockBookedSeats.includes(i)) {
+                    seat.className = "seat booked";
+                    seat.disabled = true; // Disable booked seats
+                } else {
+                    seat.className = "seat available";
+                    seat.onclick = function(e) {
+                        e.preventDefault();
+                        toggleSeatSelection(i);
+                    };
+                }
+
+                // Add aisle gap after every 2 seats in a row (adjust for 4-column grid)
+                if ((i - 1) % 4 === 1) { // After seat 2 in each row
+                    const aisleGap = document.createElement('div');
+                    aisleGap.className = 'bus-aisle';
+                    seatsContainer.appendChild(aisleGap);
+                }
+
+                seatsContainer.appendChild(seat);
+            }
+        }
+
+        /**
+         * Toggles the selection of a seat.
+         * @param {number} seatNumber - The number of the seat to toggle.
+         */
+        function toggleSeatSelection(seatNumber) {
+            const index = selectedSeats.indexOf(seatNumber);
+            const seatElement = document.querySelector(`.seat[data-seat-number="${seatNumber}"]`);
+
+            if (index > -1) {
+                // Seat is already selected, deselect it
+                selectedSeats.splice(index, 1);
+                seatElement.classList.remove("selected");
+                seatElement.classList.add("available");
+            } else {
+                // Seat is not selected, select it
+                selectedSeats.push(seatNumber);
+                seatElement.classList.add("selected");
+                seatElement.classList.remove("available");
+            }
+            selectedSeats.sort((a, b) => a - b); // Keep seats sorted numerically
+            updateBookingSummary();
+            checkFormValidity();
+        }
+
+        /**
+         * Updates the booking summary section with current selections.
+         */
+        function updateBookingSummary() {
+            summarySelectedSeats.textContent = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'None';
+            const total = selectedSeats.length * parseFloat(busDetails.price || 0);
+            summaryTotalPrice.textContent = total.toFixed(2);
+        }
+
+        /**
+         * Checks if the form is valid and enables/disables the submit button.
+         */
+        function checkFormValidity() {
+            const isFormFilled = bookingForm.checkValidity(); // Checks native HTML5 validity
+            const isSeatSelected = selectedSeats.length > 0;
+            // The submit button is enabled only if form is valid, seats are selected, AND payment has been simulated.
+            submitBookingBtn.disabled = !(isFormFilled && isSeatSelected && isPaymentSimulated);
+        }
+
+        /**
+         * Opens the STK Push simulation modal.
+         */
+        function openSTKModal() {
+            stkAmountSpan.textContent = `KES ${summaryTotalPrice.textContent}`;
+            stkNumberSpan.textContent = mpesaNumberInput.value;
+            stkModal.classList.remove('hidden');
+            stkLoading.classList.add('hidden'); // Hide loading initially
+            stkOkBtn.classList.remove('hidden'); // Show OK button
+        }
+
+        /**
+         * Closes the STK Push simulation modal.
+         */
+        function closeSTKModal() {
+            stkModal.classList.add('hidden');
+        }
+
+        /**
+         * Simulates M-Pesa STK Push process.
+         */
+        function simulateSTKPush() {
+            const mpesaNum = mpesaNumberInput.value;
+            if (!mpesaNum.match(/^07\d{8}$/)) {
+                showMessage("Please enter a valid Kenyan Safaricom number (e.g., 07XXXXXXXX).", "error");
+                return;
+            }
+            if (selectedSeats.length === 0) {
+                showMessage("Please select at least one seat before simulating payment.", "error");
+                return;
+            }
+            if (parseFloat(summaryTotalPrice.textContent) <= 0) {
+                showMessage("Total amount must be greater than zero to simulate payment.", "error");
+                return;
+            }
+
+
+            openSTKModal(); // Open the modal
+            stkLoading.classList.remove('hidden'); // Show loading
+            stkOkBtn.classList.add('hidden'); // Hide OK button during processing
+
+            // Simulate network delay for STK push
+            setTimeout(() => {
+                stkLoading.classList.add('hidden'); // Hide loading
+                stkOkBtn.classList.remove('hidden'); // Show OK button
+                isPaymentSimulated = true; // Set flag to true after simulation
+                checkFormValidity(); // Re-check form validity to enable submit button
+                showMessage(`STK Push sent to ${mpesaNum} for KES ${summaryTotalPrice.textContent}. Please approve on your phone.`, "info");
+            }, 2000);
+        }
+
+        /**
+         * Generates the PDF ticket.
+         * @param {string} bookingId - The unique booking ID for the ticket.
+         */
+        function generatePDFTicket(bookingId) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF("landscape", "pt", [250, 600]); // Optimized for a ticket size
+
+            const qrCodeData = `SmartTicketKe Booking ID: ${bookingId}\nPassenger: ${fullNameInput.value}\nRoute: ${busDetails.from} to ${busDetails.to}\nDate: ${busDetails.date}\nSeat(s): ${selectedSeats.join(', ')}`;
+            const qrCodeURL = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrCodeData)}`;
+
+            // Set background color for a section of the ticket
+            doc.setFillColor(37, 99, 235); // Tailwind blue-700
+            doc.rect(0, 0, 600, 250, 'F'); // Full page background
+
+            // Add title
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(28);
+            doc.setTextColor(255, 255, 255); // White text
+            doc.text("SmartTicketKe", 30, 50);
+
+            doc.setFontSize(14);
+            doc.text("Your Journey, Simplified.", 30, 75);
+
+            // Add details
+            doc.setFontSize(12);
+            doc.setTextColor(229, 231, 235); // Light gray text
+            let yPos = 100;
+            const lineHeight = 20;
+
+            const addDetail = (label, value) => {
+                doc.text(`${label}:`, 30, yPos);
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(255, 255, 255); // White for value
+                doc.text(value, 150, yPos);
+                doc.setTextColor(229, 231, 235); // Reset for next label
+                doc.setFont("helvetica", "bold");
+                yPos += lineHeight;
+            };
+
+            addDetail("Bus Company", busDetails.company);
+            addDetail("Route", `${busDetails.from} to ${busDetails.to}`);
+            addDetail("Date", busDetails.date);
+            addDetail("Departure Time", busDetails.time);
+            addDetail("Passenger Name", fullNameInput.value);
+            addDetail("Seat Number(s)", selectedSeats.join(', '));
+            addDetail("Amount Paid", `KES ${summaryTotalPrice.textContent}`);
+            addDetail("Booking ID", bookingId); // Use the passed bookingId
+            addDetail("ID Number", idNumberInput.value);
+            addDetail("Phone Number", phoneInput.value);
+            addDetail("Next of Kin", nextOfKinInput.value);
+
+
+            // Add QR Code
+            const img = new Image();
+            img.src = qrCodeURL;
+            img.onload = () => {
+                doc.addImage(img, "PNG", 450, 30, 100, 100); // Position QR code
+                doc.setFontSize(10);
+                doc.setTextColor(255, 255, 255); // White text
+                doc.text("Scan for details", 465, 145);
+                doc.save(`SmartTicketKe_${bookingId}.pdf`); // Use bookingId for filename
+                showMessage('PDF ticket downloaded!', 'success');
+            };
+            img.onerror = () => {
+                console.error("Failed to load QR code image. PDF will be generated without QR.");
+                showMessage('Failed to generate QR code for PDF. PDF downloaded without QR.', 'error');
+                doc.save(`SmartTicketKe_${bookingId}.pdf`); // Save without QR if error
+            };
+        }
+
+        /**
+         * Populates and shows the on-page ticket preview.
+         * @param {string} bookingId - The generated booking ID.
+         */
+        function showTicketPreview(bookingId) {
+            ticketCompany.textContent = busDetails.company;
+            ticketRoute.textContent = `${busDetails.from} to ${busDetails.to}`;
+            ticketDate.textContent = busDetails.date;
+            ticketTime.textContent = busDetails.time;
+            ticketPassengerName.textContent = fullNameInput.value;
+            ticketSeat.textContent = selectedSeats.join(', ');
+            ticketAmountPaid.textContent = `KES ${summaryTotalPrice.textContent}`;
+            ticketBookingId.textContent = bookingId;
+
+            const qrCodeData = `SmartTicketKe Booking ID: ${bookingId}\nPassenger: ${fullNameInput.value}\nRoute: ${busDetails.from} to ${busDetails.to}\nDate: ${busDetails.date}\nSeat(s): ${selectedSeats.join(', ')}`;
+            const qrCodeURL = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrCodeData)}`;
+            ticketQrImg.src = qrCodeURL;
+
+            // Hide the booking form and show the ticket preview
+            bookingForm.classList.add('hidden');
+            ticketPreviewSection.classList.remove('hidden');
+            // No message here, as it's handled by PDF download success/error
+        }
+
+        // --- Event Listeners ---
+
+        // Load bus info from URL parameters on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            busDetails = {
+                company: params.get("company") || "Unknown Bus Co.",
+                from: params.get("from") || "Origin",
+                to: params.get("to") || "Destination",
+                date: params.get("date") || "YYYY-MM-DD",
+                time: params.get("time") || "HH:MM",
+                price: params.get("price") || "0.00",
+            };
+
+            // Populate summary section
+            summaryCompany.textContent = busDetails.company;
+            summaryRoute.textContent = `${busDetails.from} to ${busDetails.to}`;
+            summaryDate.textContent = busDetails.date;
+            summaryTime.textContent = busDetails.time;
+            summaryPrice.textContent = parseFloat(busDetails.price).toFixed(2);
+
+            renderSeats();
+            updateBookingSummary(); // Initial summary update
+            checkFormValidity(); // Initial form validity check
+
+            // Add event listener to all relevant form inputs for dynamic validation check
+            [fullNameInput, idNumberInput, phoneInput, nextOfKinInput, mpesaNumberInput].forEach(input => {
+                input.addEventListener('input', checkFormValidity);
+            });
+        });
+
+        // Simulate STK Push button click
+        simulateStkBtn.addEventListener('click', simulateSTKPush);
+
+        // Booking Form Submission
+        bookingForm.addEventListener("submit", function(e) {
+            e.preventDefault(); // Prevent default form submission
+
+            if (selectedSeats.length === 0) {
+                showMessage("Please select at least one seat.", "error");
+                return;
+            }
+            if (!isPaymentSimulated) {
+                showMessage("Please simulate M-Pesa payment first.", "error");
+                return;
+            }
+            if (!bookingForm.checkValidity()) {
+                 showMessage("Please fill in all required passenger details correctly.", "error");
+                 return;
+            }
+
+
+            // Generate a unique booking ID for this transaction
+            const uniqueBookingId = `STK-${Math.floor(Math.random() * 1000000000)}`;
+
+            // All validations passed, proceed to generate ticket preview and PDF
+            showTicketPreview(uniqueBookingId);
+            generatePDFTicket(uniqueBookingId); // This also triggers PDF download
+        });
+
+        // Download PDF button click (uses the same logic as initial generation)
+        downloadPdfBtn.addEventListener('click', () => {
+             // Re-generate PDF with the current ticket details
+             const currentBookingId = ticketBookingId.textContent;
+             if (currentBookingId) {
+                 generatePDFTicket(currentBookingId);
+             } else {
+                 showMessage("No booking ID found to download ticket.", "error");
+             }
+        });
+
+        // New Booking button click
+        newBookingBtn.addEventListener('click', () => {
+            window.location.reload(); // Simple reload to start a new booking process
+            // In a real app, you might navigate back to the search page with cleared state
+        });
+
+    </script>
+</body>
+</html>

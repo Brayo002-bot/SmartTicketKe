@@ -1,0 +1,1291 @@
+<!-- system-admin-dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartTicketKe - System Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    function toggleSection(id) {
+      const sections = document.querySelectorAll(".section");
+      sections.forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("hidden");
+    }
+  </script>
+</head>
+<body class="flex bg-gray-100 min-h-screen">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="w-64 bg-white border-r hidden md:block">
+    <div class="p-4 font-bold text-xl border-b">SmartTicketKe System Admin</div>
+    <nav class="p-4 space-y-2">
+      <button onclick="toggleSection('dashboardSection')" class="w-full text-left hover:text-blue-600">Dashboard</button>
+      <button onclick="toggleSection('addCompanySection')" class="w-full text-left hover:text-blue-600">Add Company</button>
+      <button onclick="toggleSection('viewCompaniesSection')" class="w-full text-left hover:text-blue-600">View Companies</button>
+      <button onclick="toggleSection('addBusAdminSection')" class="w-full text-left hover:text-blue-600">Add Bus Admin</button>
+      <button onclick="toggleSection('viewBusAdminsSection')" class="w-full text-left hover:text-blue-600">View Bus Admins</button>
+      <button onclick="toggleSection('allBookingsSection')" class="w-full text-left hover:text-blue-600">All Bookings</button>
+      <button onclick="toggleSection('gpsSettingsSection')" class="w-full text-left hover:text-blue-600">GPS Tracking Settings</button>
+      <button onclick="toggleSection('complaintsSection')" class="w-full text-left hover:text-blue-600">Complaints</button>
+      <button onclick="toggleSection('reportsSection')" class="w-full text-left hover:text-blue-600">Financial Reports</button>
+      <button onclick="toggleSection('systemReportsSection')" class="w-full text-left hover:text-blue-600">System Reports</button>
+      <button onclick="toggleSection('systemSettingsSection')" class="w-full text-left hover:text-blue-600">System Settings</button>
+      <button onclick="toggleSection('pricingModelSection')" class="w-full text-left hover:text-blue-600">Pricing Model Settings</button>
+      <button onclick="toggleSection('permissionsSettingsSection')" class="w-full text-left hover:text-blue-600">System Permissions</button>
+      <button onclick="toggleSection('userManagementSection')" class="w-full text-left hover:text-blue-600">User Management</button>
+      <button onclick="toggleSection('securityMonitoringSection')" class="w-full text-left hover:text-blue-600">System Security & Monitoring</button>
+      <button onclick="toggleSection('systemMaintenanceSection')" class="w-full text-left hover:text-blue-600">System Maintenance & Updates</button>
+      <button onclick="toggleSection('auditLogSection')" class="w-full text-left hover:text-blue-600">Audit Log Review</button>
+      <button onclick="toggleSection('')" class="w-full text-left hover:text-blue-600"></button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-4 space-y-6">
+    <div class="md:hidden mb-4">
+      <button onclick="toggleSidebar()" class="bg-blue-600 text-white px-4 py-2 rounded">☰ Menu</button>
+    </div>
+
+    <!-- Dashboard -->
+<div id="dashboardSection" class="section space-y-6">
+  <!-- Header with Image and Description -->
+  <div class="flex items-center gap-4">
+    <img src="../Images/SmartTicketKe.jpg" alt="System Logo" class="w-16 h-16 rounded-full shadow" />
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Welcome, System Admin</h1>
+      <p class="text-gray-600">This dashboard helps you manage all bus companies, admins, bookings, and system-wide operations.</p>
+    </div>
+  </div>
+
+  <!-- Quick Stats Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="bg-blue-100 p-4 rounded shadow text-center">
+      <h3 class="text-lg font-semibold text-blue-800">Bus Companies</h3>
+      <p class="text-2xl font-bold text-blue-900">24</p>
+    </div>
+    <div class="bg-green-100 p-4 rounded shadow text-center">
+      <h3 class="text-lg font-semibold text-green-800">Bookings Today</h3>
+      <p class="text-2xl font-bold text-green-900">135</p>
+    </div>
+    <div class="bg-yellow-100 p-4 rounded shadow text-center">
+      <h3 class="text-lg font-semibold text-yellow-800">Active Admins</h3>
+      <p class="text-2xl font-bold text-yellow-900">16</p>
+    </div>
+    <div class="bg-red-100 p-4 rounded shadow text-center">
+      <h3 class="text-lg font-semibold text-red-800">Suspicious Logs</h3>
+      <p class="text-2xl font-bold text-red-900">2</p>
+    </div>
+  </div>
+
+  <!-- Bookings Chart -->
+  <div class="bg-white p-4 rounded shadow">
+    <h3 class="text-lg font-bold text-gray-800 mb-2">Weekly Bookings Overview</h3>
+    <canvas id="bookingChart" class="w-full max-w-full h-60"></canvas>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="bg-white p-4 rounded shadow">
+    <h3 class="text-lg font-bold text-gray-800 mb-2">Recent Activity</h3>
+    <ul class="text-sm text-gray-700 space-y-1">
+      <li>✅ New Bus Admin added: <strong>Mary Wanjiku</strong> - <em>2 mins ago</em></li>
+      <li>📦 System Update scheduled for <strong>Aug 10</strong> - <em>1 hour ago</em></li>
+      <li>🚫 Suspicious login attempt from Eldoret - <em>3 hours ago</em></li>
+    </ul>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="flex flex-wrap gap-3">
+    <button onclick="toggleSection('addBusAdminSection')" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Add Bus Admin</button>
+    <button onclick="toggleSection('systemMaintenanceSection')" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">Schedule Maintenance</button>
+    <button onclick="toggleSection('auditLogSection')" class="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-800">View Audit Logs</button>
+  </div>
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('bookingChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Bookings',
+        data: [120, 90, 150, 200, 170, 130, 100],
+        backgroundColor: 'rgba(59, 130, 246, 0.5)',
+        borderColor: 'rgba(59, 130, 246, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+    </script>
+
+    <!-- Add Company -->
+    <div id="addCompanySection" class="section hidden">
+      <h2 class="text-xl font-semibold mb-2 text-gray-800">Add New Bus Company</h2>
+      <form class="bg-white p-4 rounded shadow space-y-4">
+        <input type="text" placeholder="Company Name" class="w-full border p-2 rounded" required>
+        <input type="text" placeholder="Company Email" class="w-full border p-2 rounded">
+        <input type="text" placeholder="Company Phone" class="w-full border p-2 rounded">
+        <textarea placeholder="Short Description" class="w-full border p-2 rounded"></textarea>
+        <input type="file" class="w-full border p-2 rounded">
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Add Company</button>
+      </form>
+    </div>
+
+    <!-- View Companies -->
+    <div id="viewCompaniesSection" class="section hidden">
+      <h2 class="text-xl font-semibold mb-2 text-gray-800">All Registered Bus Companies</h2>
+      <div class="bg-white p-4 rounded shadow">
+        <table class="w-full text-sm border">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="border p-2">Company</th>
+              <th class="border p-2">Email</th>
+              <th class="border p-2">Phone</th>
+              <th class="border p-2">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Company data rows here -->
+            <tr>
+              <td class="border p-2">TransFast</td>
+              <td class="border p-2">trans@example.com</td>
+              <td class="border p-2">+254701234567</td>
+              <td class="border p-2">
+                <button class="text-blue-600">Edit</button>
+                <button class="text-red-600 ml-2">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add Bus Admin -->
+    <div id="addBusAdminSection" class="section hidden">
+    <h2 class="text-xl font-semibold mb-4 text-gray-800">Add Bus Admin</h2>
+    <form class="bg-white p-6 rounded shadow space-y-4" id="addBusAdminForm">
+    <input type="text" placeholder="Full Name" class="w-full border p-2 rounded" name="fullName" required>
+
+    <input type="email" placeholder="Email Address" class="w-full border p-2 rounded" name="email" required>
+
+    <input type="text" placeholder="Phone Number" class="w-full border p-2 rounded" name="phone" required>
+
+    <select class="w-full border p-2 rounded" name="company" required>
+      <option selected disabled>Select Company</option>
+      <option>TransFast</option>
+      <option>CityLink</option>
+      <!-- Dynamically load more companies from DB -->
+    </select>
+
+    <input type="password" placeholder="Password" class="w-full border p-2 rounded" name="password" required>
+
+    <input type="password" placeholder="Confirm Password" class="w-full border p-2 rounded" name="confirmPassword" required>
+
+    <select class="w-full border p-2 rounded" name="sendCredentialsVia" required>
+      <option selected disabled>Send Credentials Via</option>
+      <option value="email">Email</option>
+      <option value="sms">SMS</option>
+      <option value="mpesa">M-Pesa</option>
+    </select>
+
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full">
+      Add Admin
+    </button>
+  </form>
+  <!-- Success Message -->
+<p id="successMessage" class="text-green-600 font-semibold mt-4 hidden">Bus admin added successfully!</p>
+<script>
+  document.getElementById('addBusAdminForm').addEventListener('submit', function (e) {
+    e.preventDefault(); // Stop form submission for demonstration (remove this when backend is ready)
+
+    const password = this.password.value.trim();
+    const confirmPassword = this.confirmPassword.value.trim();
+    const successMessage = document.getElementById('successMessage');
+
+    if (password !== confirmPassword) {
+      alert("Passwords do not match. Please confirm the password correctly.");
+      return;
+    }
+
+    // If passwords match
+    successMessage.classList.remove('hidden');
+
+    // Optional: Reset the form
+    this.reset();
+
+    // Optional: Hide message after 3 seconds
+    setTimeout(() => {
+      successMessage.classList.add('hidden');
+    }, 3000);
+  });
+</script>
+</div>
+
+    <!-- View Bus Admins -->
+    <div id="viewBusAdminsSection" class="section hidden">
+      <h2 class="text-xl font-semibold mb-2 text-gray-800">All Bus Admins</h2>
+      <div class="bg-white p-4 rounded shadow">
+        <table class="w-full text-sm border">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="border p-2">Name</th>
+              <th class="border p-2">Email</th>
+              <th class="border p-2">Company</th>
+              <th class="border p-2">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="border p-2">Mary Wanjiru</td>
+              <td class="border p-2">mary@transfast.com</td>
+              <td class="border p-2">TransFast</td>
+              <td class="border p-2">
+                <button class="text-blue-600">Edit</button>
+                <button class="text-red-600 ml-2">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- All Bookings -->
+<div id="allBookingsSection" class="section hidden">
+  <h2 class="text-2xl font-semibold mb-4 text-gray-800">All Bookings</h2>
+
+  <!-- Filters -->
+  <div class="flex flex-col md:flex-row md:items-center gap-4 mb-4">
+    <input type="text" id="searchBooking" placeholder="Search by passenger, route, or phone"
+      class="w-full md:w-1/3 px-3 py-2 border rounded focus:outline-none focus:ring" />
+
+    <select id="filterCompany" class="w-full md:w-1/4 px-3 py-2 border rounded focus:outline-none focus:ring">
+      <option value="">Filter by Company</option>
+      <option value="All">All Companies</option>
+      <option value="Classic Buses">Classic Buses</option>
+      <option value="Transline">Transline</option>
+      <option value="Guardian">Guardian</option>
+      <!-- Add more dynamically -->
+    </select>
+
+    <input type="date" id="filterDate"
+      class="w-full md:w-1/4 px-3 py-2 border rounded focus:outline-none focus:ring" />
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full table-auto border">
+      <thead class="bg-gray-100 text-gray-700 text-sm">
+        <tr>
+          <th class="border px-4 py-2 text-left">Passenger</th>
+          <th class="border px-4 py-2 text-left">Phone</th>
+          <th class="border px-4 py-2 text-left">Company</th>
+          <th class="border px-4 py-2 text-left">Route</th>
+          <th class="border px-4 py-2 text-left">Date</th>
+          <th class="border px-4 py-2 text-left">Seat</th>
+          <th class="border px-4 py-2 text-left">Amount (KES)</th>
+        </tr>
+      </thead>
+      <tbody id="bookingTableBody" class="text-sm text-gray-700">
+        <!-- Booking rows will go here -->
+      </tbody>
+    </table>
+  </div>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const bookings = [
+    {
+      passenger: 'Brian Otieno',
+      phone: '0712345678',
+      company: 'Classic Buses',
+      route: 'Nairobi - Kisumu',
+      date: '2025-08-10',
+      seat: 'A3',
+      amount: 1200
+    },
+    {
+      passenger: 'Sarah Wanjiru',
+      phone: '0723456789',
+      company: 'Transline',
+      route: 'Nairobi - Eldoret',
+      date: '2025-08-11',
+      seat: 'B2',
+      amount: 1000
+    },
+    // Add more test data or fetch from API
+  ];
+
+  const tableBody = document.getElementById('bookingTableBody');
+  const searchInput = document.getElementById('searchBooking');
+  const companyFilter = document.getElementById('filterCompany');
+  const dateFilter = document.getElementById('filterDate');
+
+  function renderTable(data) {
+    tableBody.innerHTML = '';
+    if (data.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="7" class="text-center p-4 text-gray-500">No bookings found.</td></tr>';
+      return;
+    }
+
+    data.forEach(booking => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td class="border px-4 py-2">${booking.passenger}</td>
+        <td class="border px-4 py-2">${booking.phone}</td>
+        <td class="border px-4 py-2">${booking.company}</td>
+        <td class="border px-4 py-2">${booking.route}</td>
+        <td class="border px-4 py-2">${booking.date}</td>
+        <td class="border px-4 py-2">${booking.seat}</td>
+        <td class="border px-4 py-2">${booking.amount}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+  }
+
+  function applyFilters() {
+    const searchVal = searchInput.value.toLowerCase();
+    const companyVal = companyFilter.value;
+    const dateVal = dateFilter.value;
+
+    const filtered = bookings.filter(b => {
+      return (
+        (companyVal === '' || companyVal === 'All' || b.company === companyVal) &&
+        (dateVal === '' || b.date === dateVal) &&
+        (b.passenger.toLowerCase().includes(searchVal) ||
+         b.route.toLowerCase().includes(searchVal) ||
+         b.phone.includes(searchVal))
+      );
+    });
+
+    renderTable(filtered);
+  }
+
+  // Attach event listeners
+  searchInput.addEventListener('input', applyFilters);
+  companyFilter.addEventListener('change', applyFilters);
+  dateFilter.addEventListener('change', applyFilters);
+
+  // Initial render
+  renderTable(bookings);
+});
+</script>
+</div>
+
+<!-- System Maintenance & Updates -->
+<div id="systemMaintenanceSection" class="section hidden">
+  <h2 class="text-xl font-semibold mb-4 text-gray-800">System Maintenance & Updates</h2>
+
+  <div class="bg-white p-6 rounded-lg shadow space-y-4">
+    <!-- Version Info -->
+    <div>
+      <h3 class="text-md font-bold text-gray-700">Current Version:</h3>
+      <p id="systemVersion" class="text-sm text-gray-600">Loading version...</p>
+    </div>
+
+    <!-- Last Update Time -->
+    <div>
+      <h3 class="text-md font-bold text-gray-700">Last Update:</h3>
+      <p id="lastUpdate" class="text-sm text-gray-600">Loading...</p>
+    </div>
+
+    <!-- Update Button -->
+    <div>
+      <button onclick="triggerUpdate()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+        Check for Updates
+      </button>
+      <p id="updateStatus" class="text-sm text-green-600 mt-2 hidden">System is up to date.</p>
+    </div>
+
+    <!-- Maintenance Mode Toggle -->
+    <div>
+      <h3 class="text-md font-bold text-gray-700">Maintenance Mode:</h3>
+      <label class="inline-flex items-center mt-2">
+        <input type="checkbox" id="maintenanceToggle" class="form-checkbox h-5 w-5 text-blue-600" onchange="toggleMaintenanceMode()">
+        <span class="ml-2 text-sm text-gray-600">Enable Maintenance Mode</span>
+      </label>
+      <p id="maintenanceStatus" class="mt-1 text-sm text-gray-500">Status: Disabled</p>
+    </div>
+  </div>
+  <script>
+  // Load simulated data
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('systemVersion').textContent = localStorage.getItem('version') || 'v1.0.0';
+    document.getElementById('lastUpdate').textContent = localStorage.getItem('lastUpdate') || '2025-08-01 14:30';
+    const isMaintaining = localStorage.getItem('maintenanceMode') === 'true';
+    document.getElementById('maintenanceToggle').checked = isMaintaining;
+    document.getElementById('maintenanceStatus').textContent = `Status: ${isMaintaining ? 'Enabled' : 'Disabled'}`;
+  });
+
+  // Simulate checking for update
+  function triggerUpdate() {
+    const now = new Date().toLocaleString();
+    localStorage.setItem('lastUpdate', now);
+    document.getElementById('lastUpdate').textContent = now;
+    document.getElementById('updateStatus').classList.remove('hidden');
+    setTimeout(() => {
+      document.getElementById('updateStatus').classList.add('hidden');
+    }, 3000);
+  }
+
+  // Maintenance mode toggle
+  function toggleMaintenanceMode() {
+    const toggle = document.getElementById('maintenanceToggle').checked;
+    localStorage.setItem('maintenanceMode', toggle);
+    document.getElementById('maintenanceStatus').textContent = `Status: ${toggle ? 'Enabled' : 'Disabled'}`;
+  }
+</script>
+</div>
+
+<!-- Audit Log Review -->
+<div id="auditLogSection" class="section hidden">
+  <h2 class="text-xl font-semibold mb-4 text-gray-800">Audit Log Review</h2>
+
+  <div class="bg-white p-6 rounded-lg shadow space-y-4">
+    <!-- Filters -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <input type="text" id="filterUser" placeholder="Filter by User..." class="border px-3 py-2 rounded w-full text-sm" oninput="filterAuditLogs()">
+      <input type="date" id="filterDate" class="border px-3 py-2 rounded w-full text-sm" onchange="filterAuditLogs()">
+      <input type="text" id="filterAction" placeholder="Filter by Action..." class="border px-3 py-2 rounded w-full text-sm" oninput="filterAuditLogs()">
+    </div>
+
+    <!-- Log Table -->
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm text-left border mt-4">
+        <thead class="bg-gray-100 text-gray-600 font-medium">
+          <tr>
+            <th class="px-4 py-2 border">Date</th>
+            <th class="px-4 py-2 border">User</th>
+            <th class="px-4 py-2 border">Action</th>
+            <th class="px-4 py-2 border">Details</th>
+          </tr>
+        </thead>
+        <tbody id="auditLogTable" class="text-gray-700">
+          <!-- Logs will be inserted here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+  // Simulated Audit Logs
+  const auditLogs = [
+    { date: '2025-08-07 09:22', user: 'admin@smartticket.com', action: 'Login', details: 'System admin logged in' },
+    { date: '2025-08-07 09:25', user: 'admin@smartticket.com', action: 'Add Bus', details: 'Bus KCF 228X added to Galaxy Coach' },
+    { date: '2025-08-07 09:40', user: 'support@smartticket.com', action: 'Update Fare', details: 'Fare updated for Kisumu route' },
+    { date: '2025-08-07 10:00', user: 'admin@smartticket.com', action: 'Logout', details: 'System admin logged out' },
+    { date: '2025-08-06 17:45', user: 'admin@smartticket.com', action: 'Enable Maintenance', details: 'Maintenance mode enabled' },
+    { date: '2025-08-06 17:50', user: 'audit@smartticket.com', action: 'Backup Download', details: 'System backup downloaded' },
+  ];
+
+  // Load logs
+  function displayAuditLogs(filtered = auditLogs) {
+    const table = document.getElementById('auditLogTable');
+    table.innerHTML = '';
+    if (filtered.length === 0) {
+      table.innerHTML = '<tr><td colspan="4" class="text-center px-4 py-2 text-gray-500">No logs found.</td></tr>';
+      return;
+    }
+    filtered.forEach(log => {
+      table.innerHTML += `
+        <tr>
+          <td class="px-4 py-2 border">${log.date}</td>
+          <td class="px-4 py-2 border">${log.user}</td>
+          <td class="px-4 py-2 border">${log.action}</td>
+          <td class="px-4 py-2 border">${log.details}</td>
+        </tr>`;
+    });
+  }
+
+  // Filter logs
+  function filterAuditLogs() {
+    const userFilter = document.getElementById('filterUser').value.toLowerCase();
+    const dateFilter = document.getElementById('filterDate').value;
+    const actionFilter = document.getElementById('filterAction').value.toLowerCase();
+
+    const filteredLogs = auditLogs.filter(log => {
+      const matchUser = log.user.toLowerCase().includes(userFilter);
+      const matchDate = dateFilter ? log.date.startsWith(dateFilter) : true;
+      const matchAction = log.action.toLowerCase().includes(actionFilter);
+      return matchUser && matchDate && matchAction;
+    });
+
+    displayAuditLogs(filteredLogs);
+  }
+
+  // Load on page init
+  document.addEventListener('DOMContentLoaded', displayAuditLogs);
+</script>
+</div>
+
+    <!-- GPS Settings Section -->
+<div id="gpsSettingsSection" class="section hidden">
+  <h2 class="text-2xl font-bold text-gray-800 mb-4">GPS Tracking Settings</h2>
+
+  <div class="bg-white p-6 shadow rounded-lg space-y-4">
+    <!-- Enable/Disable GPS Tracking -->
+    <div class="flex items-center justify-between">
+      <label for="enableGPS" class="font-medium text-gray-700">Enable GPS Tracking</label>
+      <input type="checkbox" id="enableGPS" class="toggle-checkbox w-6 h-6" />
+    </div>
+
+    <!-- Set Update Interval -->
+    <div>
+      <label for="gpsInterval" class="block text-gray-700 font-medium mb-1">Location Update Interval (seconds)</label>
+      <input type="number" id="gpsInterval" min="5" value="30" class="w-32 px-2 py-1 border rounded focus:outline-none focus:ring" />
+    </div>
+
+    <!-- GPS API Key -->
+    <div>
+      <label for="gpsApiKey" class="block text-gray-700 font-medium mb-1">Google Maps API Key</label>
+      <input type="text" id="gpsApiKey" placeholder="Enter your API key" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring" />
+    </div>
+
+    <!-- Save Settings Button -->
+    <button id="saveGpsSettings" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+      Save Settings
+    </button>
+  </div>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const gpsCheckbox = document.getElementById('enableGPS');
+  const gpsInterval = document.getElementById('gpsInterval');
+  const gpsApiKey = document.getElementById('gpsApiKey');
+  const saveBtn = document.getElementById('saveGpsSettings');
+
+  // Load saved settings (optional - for demonstration, uses localStorage)
+  gpsCheckbox.checked = localStorage.getItem('gpsEnabled') === 'true';
+  gpsInterval.value = localStorage.getItem('gpsInterval') || 30;
+  gpsApiKey.value = localStorage.getItem('gpsApiKey') || '';
+
+  saveBtn.addEventListener('click', () => {
+    const enabled = gpsCheckbox.checked;
+    const interval = gpsInterval.value;
+    const apiKey = gpsApiKey.value;
+
+    // Store in localStorage (or send to backend API)
+    localStorage.setItem('gpsEnabled', enabled);
+    localStorage.setItem('gpsInterval', interval);
+    localStorage.setItem('gpsApiKey', apiKey);
+
+    alert('GPS settings saved successfully.');
+  });
+});
+</script>
+</div>
+
+    <!-- Complaints -->
+<div id="complaintsSection" class="section hidden">
+  <h2 class="text-xl font-semibold mb-4 text-gray-800">Passenger Complaints</h2>
+  <div class="bg-white p-4 rounded shadow overflow-auto">
+    <table class="min-w-full text-sm border">
+      <thead class="bg-gray-100">
+        <tr>
+          <th class="border px-4 py-2 text-left">Passenger Name</th>
+          <th class="border px-4 py-2 text-left">Phone</th>
+          <th class="border px-4 py-2 text-left">Bus No</th>
+          <th class="border px-4 py-2 text-left">Date</th>
+          <th class="border px-4 py-2 text-left">Complaint</th>
+        </tr>
+      </thead>
+      <tbody id="complaintsTableBody" class="text-gray-700">
+        <!-- Complaints will be inserted here -->
+      </tbody>
+    </table>
+    <p id="noComplaintsMsg" class="text-gray-500 mt-4 hidden">No complaints found.</p>
+  </div>
+</div>
+
+    <!-- Financial Report Section -->
+<div id="reportsSection" class="section hidden">
+  <h2 class="text-2xl font-bold text-gray-800 mb-4">📊 Financial Report</h2>
+
+  <!-- Month Selector -->
+  <div class="mb-4">
+    <label for="reportMonth" class="block text-sm font-medium text-gray-700">Select Month:</label>
+    <select id="reportMonth" class="mt-1 block w-60 px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none">
+      <option value="2025-08" selected>August 2025</option>
+      <option value="2025-07">July 2025</option>
+      <option value="2025-06">June 2025</option>
+      <!-- Add more months dynamically from backend if needed -->
+    </select>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-green-100 p-4 rounded shadow">
+      <h3 class="text-lg font-semibold text-green-800">Total Income</h3>
+      <p id="totalIncome" class="text-2xl font-bold text-green-900">KES 0</p>
+    </div>
+    <div class="bg-red-100 p-4 rounded shadow">
+      <h3 class="text-lg font-semibold text-red-800">Total Expenses</h3>
+      <p id="totalExpenses" class="text-2xl font-bold text-red-900">KES 0</p>
+    </div>
+    <div class="bg-blue-100 p-4 rounded shadow">
+      <h3 class="text-lg font-semibold text-blue-800">Net Balance</h3>
+      <p id="netBalance" class="text-2xl font-bold text-blue-900">KES 0</p>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="bg-white shadow-md rounded p-4 mb-6">
+    <canvas id="financialChart" height="200"></canvas>
+  </div>
+
+  <!-- Income & Expense Table -->
+  <div class="bg-white shadow-md rounded p-4">
+    <h3 class="text-lg font-bold mb-2" id="reportTitle">Income and Expense Breakdown (August 2025)</h3>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm border">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="px-4 py-2 border">Date</th>
+            <th class="px-4 py-2 border">Type</th>
+            <th class="px-4 py-2 border">Description</th>
+            <th class="px-4 py-2 border">Amount (KES)</th>
+          </tr>
+        </thead>
+        <tbody id="financialTableBody" class="text-gray-700">
+          <!-- Dynamic Rows -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const financialData = [
+      { date: "2025-08-01", type: "Income", description: "Fare Collection", amount: 12000 },
+      { date: "2025-08-03", type: "Income", description: "Booking Fees", amount: 8000 },
+      { date: "2025-08-04", type: "Expense", description: "Fuel", amount: 4000 },
+      { date: "2025-08-06", type: "Expense", description: "Maintenance", amount: 2500 },
+      { date: "2025-08-08", type: "Income", description: "Commission", amount: 3000 },
+      { date: "2025-08-10", type: "Expense", description: "Salaries", amount: 5000 },
+
+      { date: "2025-07-05", type: "Income", description: "Fare Collection", amount: 9000 },
+      { date: "2025-07-10", type: "Expense", description: "Fuel", amount: 3500 },
+      { date: "2025-07-14", type: "Income", description: "Online Bookings", amount: 6000 },
+      { date: "2025-07-18", type: "Expense", description: "Driver Bonus", amount: 1500 }
+    ];
+
+    let chartInstance;
+
+    function loadFinancialReport() {
+      const selectedMonth = document.getElementById("reportMonth").value;
+      const tableBody = document.getElementById("financialTableBody");
+      const totalIncomeElem = document.getElementById("totalIncome");
+      const totalExpensesElem = document.getElementById("totalExpenses");
+      const netBalanceElem = document.getElementById("netBalance");
+      const reportTitle = document.getElementById("reportTitle");
+
+      let incomeTotal = 0, expenseTotal = 0;
+      tableBody.innerHTML = "";
+
+      const filteredData = financialData.filter(entry => entry.date.startsWith(selectedMonth));
+
+      filteredData.forEach(entry => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="border px-4 py-2">${entry.date}</td>
+          <td class="border px-4 py-2 ${entry.type === 'Income' ? 'text-green-700' : 'text-red-700'}">${entry.type}</td>
+          <td class="border px-4 py-2">${entry.description}</td>
+          <td class="border px-4 py-2">${entry.amount.toLocaleString()}</td>
+        `;
+        tableBody.appendChild(tr);
+
+        if (entry.type === "Income") incomeTotal += entry.amount;
+        else expenseTotal += entry.amount;
+      });
+
+      totalIncomeElem.textContent = `KES ${incomeTotal.toLocaleString()}`;
+      totalExpensesElem.textContent = `KES ${expenseTotal.toLocaleString()}`;
+      netBalanceElem.textContent = `KES ${(incomeTotal - expenseTotal).toLocaleString()}`;
+
+      reportTitle.textContent = `Income and Expense Breakdown (${new Date(selectedMonth + '-01').toLocaleString('default', { month: 'long', year: 'numeric' })})`;
+
+      // Update Chart
+      const ctx = document.getElementById('financialChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy(); // Destroy old chart
+
+      chartInstance = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['Income', 'Expenses'],
+          datasets: [{
+            label: 'Financial Summary',
+            data: [incomeTotal, expenseTotal],
+            backgroundColor: ['#10B981', '#EF4444']
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+    }
+
+    document.getElementById("reportMonth").addEventListener("change", loadFinancialReport);
+    document.addEventListener("DOMContentLoaded", loadFinancialReport);
+  </script>
+</div>
+
+<!-- System Reports -->
+<div id="systemReportsSection" class="section hidden">
+  <h2 class="text-2xl font-bold mb-4 text-gray-800">System Overview Reports</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <!-- Cards -->
+    <div class="bg-white rounded shadow p-4 text-center">
+      <h3 class="text-lg font-semibold text-gray-700">Total Passengers</h3>
+      <p id="totalPassengers" class="text-2xl font-bold text-blue-600">Loading...</p>
+    </div>
+    <div class="bg-white rounded shadow p-4 text-center">
+      <h3 class="text-lg font-semibold text-gray-700">Bus Companies</h3>
+      <p id="totalCompanies" class="text-2xl font-bold text-blue-600">Loading...</p>
+    </div>
+    <div class="bg-white rounded shadow p-4 text-center">
+      <h3 class="text-lg font-semibold text-gray-700">Routes Registered</h3>
+      <p id="totalRoutes" class="text-2xl font-bold text-blue-600">Loading...</p>
+    </div>
+    <div class="bg-white rounded shadow p-4 text-center">
+      <h3 class="text-lg font-semibold text-gray-700">Complaints Logged</h3>
+      <p id="totalComplaints" class="text-2xl font-bold text-blue-600">Loading...</p>
+    </div>
+    <div class="bg-white rounded shadow p-4 text-center">
+      <h3 class="text-lg font-semibold text-gray-700">Total Earnings</h3>
+      <p id="totalEarnings" class="text-2xl font-bold text-green-600">KES 0</p>
+    </div>
+  </div>
+
+  <!-- System Trends Chart -->
+  <div class="bg-white rounded shadow p-4">
+    <h3 class="text-lg font-semibold text-gray-700 mb-2">Monthly System Activity</h3>
+    <canvas id="systemTrendsChart" height="120"></canvas>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+  function loadSystemReports() {
+    // Dummy values — replace with actual API calls
+    document.getElementById('totalPassengers').textContent = '12,304';
+    document.getElementById('totalCompanies').textContent = '15';
+    document.getElementById('totalRoutes').textContent = '88';
+    document.getElementById('totalComplaints').textContent = '124';
+    document.getElementById('totalEarnings').textContent = 'KES 3,456,000';
+
+    // Draw chart
+    const ctx = document.getElementById('systemTrendsChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['April', 'May', 'June', 'July', 'August'],
+        datasets: [
+          {
+            label: 'New Passengers',
+            data: [220, 280, 350, 410, 390],
+            backgroundColor: 'rgba(59, 130, 246, 0.7)'
+          },
+          {
+            label: 'Complaints',
+            data: [15, 30, 20, 25, 18],
+            backgroundColor: 'rgba(248, 113, 113, 0.7)'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", loadSystemReports);
+</script>
+</div>
+<!-- System Settings -->
+<div id="systemSettingsSection" class="section hidden">
+  <h2 class="text-2xl font-bold mb-4 text-gray-800">System Settings & Backups</h2>
+
+  <!-- General Settings -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-2 text-gray-700">General Settings</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-600">System Name</label>
+        <input type="text" class="w-full border border-gray-300 rounded px-3 py-2" value="SmartTicketKe">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-600">Contact Email</label>
+        <input type="email" class="w-full border border-gray-300 rounded px-3 py-2" value="admin@smartticketke.co.ke">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-600">Timezone</label>
+        <select class="w-full border border-gray-300 rounded px-3 py-2">
+          <option selected>Africa/Nairobi (GMT+3)</option>
+          <option>Africa/Kampala</option>
+          <option>UTC</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Users -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-2 text-gray-700">Admin Management</h3>
+    <div class="flex gap-4 items-center mb-2">
+      <input type="text" placeholder="Enter email or username" class="w-full border border-gray-300 rounded px-3 py-2">
+      <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Add Admin</button>
+    </div>
+    <p class="text-sm text-gray-500">Admins have full access to all system functions.</p>
+  </div>
+
+  <!-- Reminders Settings -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-2 text-gray-700">Reminder Settings</h3>
+    <div class="flex justify-between items-center py-2 border-b">
+      <span class="text-sm text-gray-700">Enable WhatsApp Reminders</span>
+      <label class="inline-flex items-center cursor-pointer">
+        <input type="checkbox" class="sr-only peer" checked>
+        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-green-500"></div>
+      </label>
+    </div>
+    <div class="flex justify-between items-center py-2 border-b">
+      <span class="text-sm text-gray-700">Enable M-Pesa Payment Reminders</span>
+      <label class="inline-flex items-center cursor-pointer">
+        <input type="checkbox" class="sr-only peer">
+        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-green-500"></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Backup & Restore -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-2 text-gray-700">Data Backup & Restore</h3>
+    <div class="flex flex-col md:flex-row gap-4">
+      <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full md:w-auto">
+        📥 Download Backup
+      </button>
+      <label class="w-full md:w-auto cursor-pointer bg-gray-200 text-gray-700 px-4 py-2 rounded text-center hover:bg-gray-300">
+        📤 Upload Backup
+        <input type="file" class="hidden">
+      </label>
+    </div>
+    <p class="text-sm text-gray-500 mt-2">Ensure backups are stored securely. Restoring will overwrite all current data.</p>
+  </div>
+  <script>
+  // Optional: Simple alert for backup actions
+  document.querySelector('[type="file"]').addEventListener('change', () => {
+    alert('Backup file selected. Proceed to restore manually.');
+  });
+
+  document.querySelector('button.bg-green-600')?.addEventListener('click', () => {
+    alert('Starting download of system backup...');
+  });
+</script>
+</div>
+<!-- Pricing Model Settings -->
+<div id="pricingModelSection" class="section hidden">
+  <h2 class="text-2xl font-bold mb-4 text-gray-800">Pricing Model Settings</h2>
+
+  <!-- Base Fare & Per KM Pricing -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-4 text-gray-700">Standard Fare Settings</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-600">Base Fare (KES)</label>
+        <input type="number" class="w-full border border-gray-300 rounded px-3 py-2" value="50">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-600">Fare per KM (KES)</label>
+        <input type="number" class="w-full border border-gray-300 rounded px-3 py-2" value="5">
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Pricing -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-2 text-gray-700">Dynamic Pricing</h3>
+    <div class="flex justify-between items-center py-2 border-b">
+      <span class="text-sm text-gray-700">Enable Dynamic Pricing (Time/Demand)</span>
+      <label class="inline-flex items-center cursor-pointer">
+        <input type="checkbox" class="sr-only peer">
+        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-indigo-500"></div>
+      </label>
+    </div>
+    <p class="text-sm text-gray-500 mt-2">When enabled, fares may increase during peak times or high demand periods.</p>
+  </div>
+
+  <!-- Pricing Simulation -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-2 text-gray-700">Pricing Preview</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+      <div>
+        <label class="block text-sm font-medium text-gray-600">Trip Distance (KM)</label>
+        <input type="number" id="previewDistance" class="w-full border border-gray-300 rounded px-3 py-2" value="20">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-600">Estimated Fare</label>
+        <input type="text" id="estimatedFare" class="w-full border border-gray-300 rounded px-3 py-2 bg-gray-100" disabled value="KES 150">
+      </div>
+      <div>
+        <button onclick="calculateFare()" class="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Calculate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Settings Button -->
+  <div class="flex justify-end">
+    <button class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">Save Changes</button>
+  </div>
+  <script>
+  function calculateFare() {
+    const baseFare = parseFloat(document.querySelector('input[type="number"]').value) || 0;
+    const perKm = parseFloat(document.querySelectorAll('input[type="number"]')[1].value) || 0;
+    const distance = parseFloat(document.getElementById("previewDistance").value) || 0;
+    const total = baseFare + (perKm * distance);
+    document.getElementById("estimatedFare").value = `KES ${total.toFixed(2)}`;
+  }
+</script>
+</div>
+<!-- System Permissions Settings -->
+<div id="permissionsSettingsSection" class="section hidden">
+  <h2 class="text-2xl font-bold mb-4 text-gray-800">System Permissions Settings</h2>
+
+  <!-- Admin Role Permissions -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-3 text-gray-700">Admin Permissions</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">Manage All Users</span>
+        <input type="checkbox" checked class="toggle-permission">
+      </div>
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">Access All Reports</span>
+        <input type="checkbox" checked class="toggle-permission">
+      </div>
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">Configure System Settings</span>
+        <input type="checkbox" checked class="toggle-permission">
+      </div>
+    </div>
+  </div>
+
+  <!-- Bus Admin Role Permissions -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-3 text-gray-700">Bus Admin Permissions</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">Add / Update Buses</span>
+        <input type="checkbox" checked class="toggle-permission">
+      </div>
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">Manage Routes & Fares</span>
+        <input type="checkbox" checked class="toggle-permission">
+      </div>
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">View Own Reports</span>
+        <input type="checkbox" class="toggle-permission">
+      </div>
+    </div>
+  </div>
+
+  <!-- Passenger Role Permissions -->
+  <div class="bg-white rounded shadow p-4 mb-6">
+    <h3 class="text-lg font-semibold mb-3 text-gray-700">Passenger Permissions</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">Book Tickets</span>
+        <input type="checkbox" checked class="toggle-permission">
+      </div>
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">Submit Complaints</span>
+        <input type="checkbox" checked class="toggle-permission">
+      </div>
+      <div class="flex items-center justify-between border-b py-2">
+        <span class="text-sm text-gray-700">View Booking History</span>
+        <input type="checkbox" checked class="toggle-permission">
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Permissions Button -->
+  <div class="flex justify-end">
+    <button class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">Save Permissions</button>
+  </div>
+  <script>
+  // Example: Collect and log current permissions (for future backend integration)
+  document.querySelector('.bg-green-600').addEventListener('click', () => {
+    const toggles = document.querySelectorAll('.toggle-permission');
+    toggles.forEach((toggle, index) => {
+      console.log(`Permission ${index + 1}: ${toggle.checked}`);
+    });
+    alert("Permissions saved successfully (mock)!");
+  });
+</script>
+</div>
+<!-- User Management -->
+<div id="userManagementSection" class="section hidden">
+  <h2 class="text-xl font-semibold mb-4 text-gray-800">User Management</h2>
+
+  <!-- Filters and Search -->
+  <div class="flex flex-wrap items-center justify-between mb-4 gap-2">
+    <div>
+      <label class="mr-2 text-sm">Filter by Role:</label>
+      <select id="userRoleFilter" class="border p-2 rounded text-sm">
+        <option value="all">All</option>
+        <option value="System Admin">System Admin</option>
+        <option value="Bus Admin">Bus Admin</option>
+        <option value="Passenger">Passenger</option>
+      </select>
+    </div>
+    <input
+      id="userSearchInput"
+      type="text"
+      placeholder="Search by name or phone"
+      class="border p-2 rounded w-60 text-sm"
+    />
+    <button
+      onclick="toggleCreateUserForm()"
+      class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm"
+    >
+      + Create New User
+    </button>
+  </div>
+
+  <!-- Create User Form -->
+  <form
+    id="createUserForm"
+    class="bg-gray-50 p-4 rounded-lg border mb-4 hidden space-y-3"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <input type="text" placeholder="Full Name" class="border p-2 rounded" required />
+      <input type="email" placeholder="Email Address" class="border p-2 rounded" required />
+      <input type="text" placeholder="Phone Number" class="border p-2 rounded" required />
+      <select class="border p-2 rounded" required>
+        <option selected disabled>Select Role</option>
+        <option>System Admin</option>
+        <option>Bus Admin</option>
+        <option>Passenger</option>
+      </select>
+      <input type="password" placeholder="Password" class="border p-2 rounded" required />
+      <input type="password" placeholder="Confirm Password" class="border p-2 rounded" required />
+    </div>
+    <button
+      type="submit"
+      class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 text-sm"
+    >
+      Create User
+    </button>
+  </form>
+
+  <!-- User Table -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm border">
+      <thead class="bg-gray-100">
+        <tr>
+          <th class="px-3 py-2 border text-left">Name</th>
+          <th class="px-3 py-2 border text-left">Phone</th>
+          <th class="px-3 py-2 border text-left">Email</th>
+          <th class="px-3 py-2 border text-left">Role</th>
+          <th class="px-3 py-2 border text-left">Status</th>
+          <th class="px-3 py-2 border text-left">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="userTableBody">
+        <!-- Rows dynamically injected here -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Confirmation Modal Template -->
+<div
+  id="confirmationModal"
+  class="fixed inset-0 bg-black bg-opacity-40 hidden items-center justify-center z-50"
+>
+  <div class="bg-white p-6 rounded shadow-lg max-w-sm w-full">
+    <h3 class="text-lg font-semibold mb-2">Confirm Action</h3>
+    <p id="confirmationMessage" class="mb-4 text-sm text-gray-700"></p>
+    <div class="flex justify-end gap-3">
+      <button
+        onclick="closeConfirmationModal()"
+        class="px-3 py-1 text-sm bg-gray-300 rounded hover:bg-gray-400"
+      >
+        Cancel
+      </button>
+      <button
+        id="confirmActionBtn"
+        class="px-3 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700"
+      >
+        Confirm
+      </button>
+    </div>
+  </div>
+  <script>
+  const users = [
+    {
+      name: "John Doe",
+      phone: "0712345678",
+      email: "john@example.com",
+      role: "Bus Admin",
+      status: "Active"
+    },
+    {
+      name: "Mary Wanjiku",
+      phone: "0798765432",
+      email: "mary@example.com",
+      role: "Passenger",
+      status: "Suspended"
+    }
+    // Add more user data here
+  ];
+
+  const userTableBody = document.getElementById("userTableBody");
+  const roleFilter = document.getElementById("userRoleFilter");
+  const searchInput = document.getElementById("userSearchInput");
+  const createUserForm = document.getElementById("createUserForm");
+
+  function renderUsers() {
+    const filter = roleFilter.value;
+    const search = searchInput.value.toLowerCase();
+    userTableBody.innerHTML = "";
+
+    const filtered = users.filter(user => {
+      const matchesRole = filter === "all" || user.role === filter;
+      const matchesSearch =
+        user.name.toLowerCase().includes(search) || user.phone.includes(search);
+      return matchesRole && matchesSearch;
+    });
+
+    if (filtered.length === 0) {
+      userTableBody.innerHTML =
+        "<tr><td colspan='6' class='text-center py-4 text-gray-500'>No users found.</td></tr>";
+      return;
+    }
+
+    filtered.forEach(user => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="border px-3 py-2">${user.name}</td>
+        <td class="border px-3 py-2">${user.phone}</td>
+        <td class="border px-3 py-2">${user.email}</td>
+        <td class="border px-3 py-2">${user.role}</td>
+        <td class="border px-3 py-2">${user.status}</td>
+        <td class="border px-3 py-2 space-x-2">
+          <button onclick="confirmAction('Suspend', '${user.name}')" class="text-yellow-600 hover:underline">Suspend</button>
+          <button onclick="confirmAction('Delete', '${user.name}')" class="text-red-600 hover:underline">Delete</button>
+        </td>`;
+      userTableBody.appendChild(tr);
+    });
+  }
+
+  function confirmAction(action, name) {
+    const modal = document.getElementById("confirmationModal");
+    document.getElementById("confirmationMessage").innerText =
+      `Are you sure you want to ${action.toLowerCase()} "${name}"?`;
+    modal.classList.remove("hidden");
+
+    document.getElementById("confirmActionBtn").onclick = () => {
+      modal.classList.add("hidden");
+      alert(`${action} confirmed for ${name}`);
+    };
+  }
+
+  function closeConfirmationModal() {
+    document.getElementById("confirmationModal").classList.add("hidden");
+  }
+
+  function toggleCreateUserForm() {
+    createUserForm.classList.toggle("hidden");
+  }
+
+  roleFilter.addEventListener("change", renderUsers);
+  searchInput.addEventListener("input", renderUsers);
+
+  renderUsers(); // initial load
+</script>
+</div>
+<!-- System Security & Monitoring -->
+<div id="securityMonitoringSection" class="section hidden">
+  <h2 class="text-xl font-semibold text-gray-800 mb-4">System Security & Monitoring</h2>
+
+  <!-- Recent Activity Log -->
+  <div class="bg-white p-4 rounded shadow mb-6">
+    <h3 class="text-lg font-semibold text-blue-600 mb-2">Recent System Activities</h3>
+    <div class="overflow-auto">
+      <table class="min-w-full text-sm border">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="border px-4 py-2">User</th>
+            <th class="border px-4 py-2">Role</th>
+            <th class="border px-4 py-2">Action</th>
+            <th class="border px-4 py-2">Date</th>
+            <th class="border px-4 py-2">Status</th>
+          </tr>
+        </thead>
+        <tbody id="securityLogTable" class="text-gray-700">
+          <!-- Logs will be dynamically populated -->
+        </tbody>
+      </table>
+      <p id="noSecurityLogsMsg" class="text-gray-500 mt-4 hidden">No suspicious activity detected.</p>
+    </div>
+  </div>
+
+  <!-- Access Controls -->
+  <div class="bg-white p-4 rounded shadow mb-6">
+    <h3 class="text-lg font-semibold text-blue-600 mb-2">Access Control Management</h3>
+    <div class="grid gap-4">
+      <div class="flex justify-between items-center">
+        <span>2-Factor Authentication (2FA)</span>
+        <label class="inline-flex items-center cursor-pointer">
+          <input type="checkbox" class="sr-only peer" id="toggle2FA">
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-400 rounded-full peer peer-checked:bg-blue-600 transition-all"></div>
+        </label>
+      </div>
+      <div class="flex justify-between items-center">
+        <span>IP Address Monitoring</span>
+        <label class="inline-flex items-center cursor-pointer">
+          <input type="checkbox" class="sr-only peer" id="toggleIPMonitor">
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-400 rounded-full peer peer-checked:bg-blue-600 transition-all"></div>
+        </label>
+      </div>
+      <div class="flex justify-between items-center">
+        <span>Account Lock on Multiple Failed Logins</span>
+        <label class="inline-flex items-center cursor-pointer">
+          <input type="checkbox" class="sr-only peer" id="toggleLockout">
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-400 rounded-full peer peer-checked:bg-blue-600 transition-all"></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Policies -->
+  <div class="bg-white p-4 rounded shadow">
+    <h3 class="text-lg font-semibold text-blue-600 mb-2">Security Policies</h3>
+    <ul class="list-disc list-inside text-gray-700 space-y-2">
+      <li>Enforce strong password rules.</li>
+      <li>Monitor for login attempts from unrecognized devices.</li>
+      <li>Send admin alerts on suspicious activities.</li>
+      <li>Audit all privilege escalations.</li>
+    </ul>
+    <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+      Update Policies
+    </button>
+  </div>
+</div>
+  </main>
+</body>
+</html>

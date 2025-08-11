@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bus Admin Dashboard - SmartTicketKe</title>
+  <script defer src="../bus/admin.js"></script>
+  <script defer>
+    // Sidebar Toggle
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggleBtn = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      const links = document.querySelectorAll("[data-section]");
+      const sections = document.querySelectorAll(".section");
+
+      toggleBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("-translate-x-full");
+      });
+
+      links.forEach(link => {
+        link.addEventListener("click", () => {
+          const target = link.getAttribute("data-section");
+
+          sections.forEach(sec => {
+            sec.classList.add("hidden");
+          });
+
+          document.getElementById(target).classList.remove("hidden");
+        });
+      });
+    });
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+  <!-- Sidebar -->
+<aside id="sidebar" class="bg-white w-64 shadow-md h-screen fixed transform transition-transform duration-200 -translate-x-full md:translate-x-0 z-20 overflow-y-auto">
+  <div class="p-4 border-b font-bold text-lg sticky top-0 bg-white z-10">
+    SmartTicketKe Bus Admin
+  </div>
+  <nav class="p-4 space-y-2">
+    <button data-section="dashboardSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Dashboard</button>
+    <button data-section="passengersSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Passengers</button>
+    <button data-section="reschedulingManagementSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Scheduling Management</button>
+    <button data-section="addFleetSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Add Fleet</button>
+    <button data-section="viewFleetSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">View Fleets</button>
+    <button data-section="addRouteSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Add Route</button>
+    <button data-section="routesSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Manage Routes</button>
+    <button data-section="complaintsSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Passenger Complaints</button>
+    <button data-section="addEmployeeSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Add Employee</button>
+    <button data-section="viewEmployeeSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">View Employees</button>
+    <button data-section="salaryManagementSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">HR Management</button>
+    <button data-section="expensesSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Expenses</button>
+    <button data-section="reportsSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">Financial Reports</button>
+    <button data-section="gpsTrackingSection" class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded">GPS Tracking</button>
+  </nav>
+</aside>
+
+
+  <!-- Main Content -->
+  <div class="flex-1 ml-0 md:ml-64">
+    <header class="bg-white p-4 shadow flex items-center justify-between md:hidden">
+      <button id="menuToggle" class="text-blue-600 font-bold">☰ Menu</button>
+      <h1 class="text-xl font-semibold">Bus Admin</h1>
+    </header>
+
+    <main class="p-6 space-y-6">
+
+        <!-- Dashboard -->
+<div id="dashboardSection" class="section space-y-6">
+  <h1 class="text-2xl font-bold text-gray-800">Welcome, Bus Admin</h1>
+
+  <!-- Company Info Card -->
+  <div class="bg-white shadow-md rounded-lg p-4 flex flex-col md:flex-row items-center gap-4">
+    <img id="companyLogo" src="" alt="Bus Company Logo" class="w-32 h-32 object-cover rounded-full border" />
+    <div>
+      <h2 class="text-xl font-semibold text-blue-600">Company: <span id="companyName">Loading...</span></h2>
+      <p id="companyDesc" class="mt-2 text-gray-600 text-sm">Loading description...</p>
+    </div>
+  </div>
+
+  <!-- Fleet Status Summary -->
+  <div class="bg-white shadow rounded-lg p-4">
+    <h3 class="text-lg font-semibold mb-3">Fleet Status</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="p-4 bg-green-100 rounded text-center">
+        <p class="text-sm">Active Buses</p>
+        <p id="activeBuses" class="text-xl font-bold">--</p>
+      </div>
+      <div class="p-4 bg-yellow-100 rounded text-center">
+        <p class="text-sm">Idle Buses</p>
+        <p id="idleBuses" class="text-xl font-bold">--</p>
+      </div>
+      <div class="p-4 bg-red-100 rounded text-center">
+        <p class="text-sm">In Maintenance</p>
+        <p id="maintenanceBuses" class="text-xl font-bold">--</p>
+      </div>
+      <div class="p-4 bg-blue-100 rounded text-center">
+        <p class="text-sm">Total Fleet</p>
+        <p id="totalFleet" class="text-xl font-bold">--</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Financial Summary Chart -->
+  <div class="bg-white shadow rounded-lg p-4">
+    <h3 class="text-lg font-semibold mb-4">Monthly Financial Summary</h3>
+    <canvas id="financialChart" height="100"></canvas>
+  </div>
+
+  <!-- Route Bookings Chart -->
+  <div class="bg-white shadow rounded-lg p-4">
+    <h3 class="text-lg font-semibold mb-4">Top Routes - Bookings</h3>
+    <canvas id="routeChart" height="100"></canvas>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const adminId = localStorage.getItem('adminId');
+
+      fetch(`/api/company/${adminId}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('companyName').textContent = data.name;
+          document.getElementById('companyDesc').textContent = data.description;
+          document.getElementById('companyLogo').src = data.logo_url;
+        });
+
+      // Fetch and show fleet status
+      fetch(`/api/fleet-status/${adminId}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('activeBuses').textContent = data.active;
+          document.getElementById('idleBuses').textContent = data.idle;
+          document.getElementById('maintenanceBuses').textContent = data.maintenance;
+          document.getElementById('totalFleet').textContent = data.total;
+        });
+
+      // Financial summary (dummy data for example)
+      const financialCtx = document.getElementById('financialChart').getContext('2d');
+      new Chart(financialCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Revenue (KES)',
+            data: [50000, 70000, 60000, 80000, 90000, 75000],
+            backgroundColor: 'rgba(59, 130, 246, 0.5)',
+            borderColor: 'rgba(59, 130, 246, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+
+      // Route bookings (dummy data)
+      const routeCtx = document.getElementById('routeChart').getContext('2d');
+      new Chart(routeCtx, {
+        type: 'pie',
+        data: {
+          labels: ['Nairobi - Kisumu', 'Nairobi - Mombasa', 'Nairobi - Nakuru', 'Nairobi - Eldoret'],
+          datasets: [{
+            label: 'Bookings',
+            data: [120, 90, 70, 50],
+            backgroundColor: [
+              'rgba(59, 130, 246, 0.6)',
+              'rgba(34, 197, 94, 0.6)',
+              'rgba(234, 179, 8, 0.6)',
+              'rgba(239, 68, 68, 0.6)'
+            ]
+          }]
+        },
+        options: {
+          responsive: true
+        }
+      });
+    });
+  </script>
+</div>
+
+      <!-- Passengers Section -->
+<div id="passengersSection" class="section hidden bg-white shadow rounded-lg p-6">
+  <h3 class="text-lg font-bold mb-4">Passenger Bookings (Last 30 Days)</h3>
+  <p class="text-sm text-gray-700 mb-4">Click on a bus number to view its passengers.</p>
+
+  <ul id="busList" class="space-y-2">
+    <!-- Bus buttons will be dynamically inserted here -->
+  </ul>
+
+  <div id="passengerListContainer" class="mt-6">
+    <!-- Passenger data will appear here -->
+  </div>
+  <script>
+  // Updated mock data with additional details
+  const bookings = [
+    { bus: "A1", name: "Jane Doe", id: "12345678", phone: "0712345678", date: "2025-08-02", route: "Nairobi - Kisumu", fare: 1500 },
+    { bus: "A2", name: "John Smith", id: "23456789", phone: "0723456789", date: "2025-08-01", route: "Nairobi - Eldoret", fare: 1800 },
+    { bus: "A1", name: "Alice Kimani", id: "34567890", phone: "0734567890", date: "2025-07-28", route: "Nairobi - Kisumu", fare: 1500 },
+    { bus: "A3", name: "Brian Otieno", id: "45678901", phone: "0745678901", date: "2025-07-22", route: "Nairobi - Mombasa", fare: 2000 },
+    { bus: "A3", name: "Mercy Wanja", id: "56789012", phone: "0756789012", date: "2025-08-05", route: "Nairobi - Mombasa", fare: 2000 },
+  ];
+
+  function showPassengersForBus(busNumber) {
+    const passengerListContainer = document.getElementById("passengerListContainer");
+    const now = new Date();
+    const past30Days = new Date(now.setDate(now.getDate() - 30));
+
+    const filtered = bookings.filter(
+      b => b.bus === busNumber && new Date(b.date) >= past30Days
+    );
+
+    if (filtered.length === 0) {
+      passengerListContainer.innerHTML = `<p class="text-gray-600">No passengers found for Bus ${busNumber} in the last 30 days.</p>`;
+      return;
+    }
+
+    let listHTML = `
+      <h4 class="text-md font-semibold mb-3">Passengers for Bus ${busNumber}</h4>
+      <table class="min-w-full border text-sm mt-2">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="border px-3 py-2 text-left">Name</th>
+            <th class="border px-3 py-2 text-left">ID Number</th>
+            <th class="border px-3 py-2 text-left">Phone</th>
+            <th class="border px-3 py-2 text-left">Date</th>
+            <th class="border px-3 py-2 text-left">Route</th>
+            <th class="border px-3 py-2 text-left">Fare (KES)</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-700">
+          ${filtered.map(p => `
+            <tr>
+              <td class="border px-3 py-2">${p.name}</td>
+              <td class="border px-3 py-2">${p.id}</td>
+              <td class="border px-3 py-2">${p.phone}</td>
+              <td class="border px-3 py-2">${new Date(p.date).toLocaleDateString()}</td>
+              <td class="border px-3 py-2">${p.route}</td>
+              <td class="border px-3 py-2">${p.fare}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+
+    passengerListContainer.innerHTML = listHTML;
+  }
+
+  // Dynamically generate list of buses
+  function generateBusList() {
+    const busListContainer = document.getElementById("busList");
+    const buses = [...new Set(bookings.map(b => b.bus))]; // unique buses
+
+    busListContainer.innerHTML = buses.map(bus => `
+      <li>
+        <button onclick="showPassengersForBus('${bus}')" class="w-full text-left px-4 py-2 border rounded hover:bg-blue-100">
+          Bus ${bus}
+        </button>
+      </li>
+    `).join('');
+  }
+
+  document.addEventListener("DOMContentLoaded", generateBusList);
+</script>
+  </div>
+
+  <!-- Rescheduling Management -->
+<div id="reschedulingManagementSection" class="section hidden bg-white p-6 rounded-lg shadow space-y-6">
+  <h2 class="text-2xl font-bold text-gray-800">Rescheduling Management</h2>
+
+  <!-- Filter/Search -->
+  <div class="flex flex-col md:flex-row gap-3 md:items-center">
+    <input type="text" id="rescheduleSearch" placeholder="Search by passenger, route, or date"
+      class="border border-gray-300 px-4 py-2 rounded w-full md:w-1/3" />
+    <button onclick="filterReschedules()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+      Filter
+    </button>
+  </div>
+
+  <!-- Reschedule Requests Table -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full table-auto border-collapse border border-gray-200">
+      <thead class="bg-gray-100">
+        <tr>
+          <th class="border px-4 py-2 text-left">Passenger</th>
+          <th class="border px-4 py-2 text-left">Original Booking</th>
+          <th class="border px-4 py-2 text-left">Requested Date & Time</th>
+          <th class="border px-4 py-2 text-left">Reason</th>
+          <th class="border px-4 py-2 text-left">Status</th>
+          <th class="border px-4 py-2 text-left">Action</th>
+        </tr>
+      </thead>
+      <tbody id="rescheduleTableBody">
+        <!-- Populated via JavaScript -->
+      </tbody>
+    </table>
+  </div>
+<script>
+const rescheduleRequests = [
+  {
+    id: 1,
+    passenger: "Jane Mwangi",
+    original: "Nairobi ➝ Mombasa | 2025-08-10 08:00",
+    newDateTime: "2025-08-12 10:30",
+    reason: "Family emergency",
+    status: "Pending"
+  },
+  {
+    id: 2,
+    passenger: "David Otieno",
+    original: "Kisumu ➝ Nairobi | 2025-08-15 14:00",
+    newDateTime: "2025-08-16 09:00",
+    reason: "Work commitment",
+    status: "Pending"
+  }
+];
+
+function renderRescheduleTable(data) {
+  const tableBody = document.getElementById("rescheduleTableBody");
+  tableBody.innerHTML = "";
+
+  data.forEach(req => {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td class="border px-4 py-2">${req.passenger}</td>
+      <td class="border px-4 py-2">${req.original}</td>
+      <td class="border px-4 py-2">${req.newDateTime}</td>
+      <td class="border px-4 py-2">${req.reason}</td>
+      <td class="border px-4 py-2">
+        <span class="text-sm font-medium ${
+          req.status === "Approved" ? "text-green-600" :
+          req.status === "Rejected" ? "text-red-600" : "text-yellow-600"
+        }">${req.status}</span>
+      </td>
+      <td class="border px-4 py-2">
+        ${
+          req.status === "Pending"
+            ? `<button onclick="approveReschedule(${req.id})" class="bg-green-500 text-white px-3 py-1 rounded mr-2 hover:bg-green-600">Approve</button>
+               <button onclick="rejectReschedule(${req.id})" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">Reject</button>`
+            : `<span class="text-gray-500 text-sm">Action completed</span>`
+        }
+      </td>
+    `;
+    tableBody.appendChild(row);
+  });
+}
+
+function approveReschedule(id) {
+  const reason = prompt("Enter reason for approval:");
+  if (reason !== null) {
+    const req = rescheduleRequests.find(r => r.id === id);
+    req.status = "Approved";
+    renderRescheduleTable(rescheduleRequests);
+    alert(`Reschedule approved for ${req.passenger}.`);
+  }
+}
+
+function rejectReschedule(id) {
+  const reason = prompt("Enter reason for rejection:");
+  if (reason !== null) {
+    const req = rescheduleRequests.find(r => r.id === id);
+    req.status = "Rejected";
+    renderRescheduleTable(rescheduleRequests);
+    alert(`Reschedule rejected for ${req.passenger}.`);
+  }
+}
+
+function filterReschedules() {
+  const query = document.getElementById("rescheduleSearch").value.toLowerCase();
+  const filtered = rescheduleRequests.filter(req =>
+    req.passenger.toLowerCase().includes(query) ||
+    req.original.toLowerCase().includes(query) ||
+    req.newDateTime.toLowerCase().includes(query)
+  );
+  renderRescheduleTable(filtered);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderRescheduleTable(rescheduleRequests);
+});
+</script>
+</div>
+
+
+    <!-- Add Fleet Section -->
+<div id="addFleetSection" class="section hidden bg-white shadow rounded-lg p-6">
+  <h3 class="text-lg font-bold mb-4">Add Fleet</h3>
+
+  <form id="fleetForm" class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Bus Number</label>
+      <input type="text" id="busNumber" class="w-full border px-4 py-2 rounded" placeholder="e.g., A7" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Route</label>
+      <input type="text" id="fleetRoute" class="w-full border px-4 py-2 rounded" placeholder="e.g., Nairobi - Kisumu" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Capacity</label>
+      <input type="number" id="capacity" class="w-full border px-4 py-2 rounded" placeholder="e.g., 45" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Driver Name</label>
+      <input type="text" id="driverName" class="w-full border px-4 py-2 rounded" placeholder="e.g., John Njoroge" required>
+    </div>
+
+    <button type="submit" class="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800">Add Fleet</button>
+  </form>
+
+  <div id="fleetSuccess" class="hidden mt-4 text-green-600 font-medium">
+    Fleet added successfully!
+  </div>
+  <script>
+  document.getElementById("fleetForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const busNumber = document.getElementById("busNumber").value.trim();
+    const route = document.getElementById("fleetRoute").value.trim();
+    const capacity = document.getElementById("capacity").value;
+    const driverName = document.getElementById("driverName").value.trim();
+
+    // You can send this data to your backend or store it
+    console.log("Fleet Added:", { busNumber, route, capacity, driverName });
+
+    // Show success message
+    document.getElementById("fleetSuccess").classList.remove("hidden");
+
+    // Reset form
+    document.getElementById("fleetForm").reset();
+  });
+</script>
+</div>
+
+<!-- View Fleet Section -->
+<div id="viewFleetSection" class="section hidden bg-white shadow rounded-lg p-6">
+  <h3 class="text-lg font-bold mb-4">View Fleet</h3>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full table-auto border">
+      <thead>
+        <tr class="bg-gray-100 text-left">
+          <th class="px-4 py-2 border">#</th>
+          <th class="px-4 py-2 border">Bus Number</th>
+          <th class="px-4 py-2 border">Route</th>
+          <th class="px-4 py-2 border">Capacity</th>
+          <th class="px-4 py-2 border">Driver</th>
+          <th class="px-4 py-2 border">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="fleetTableBody">
+        <!-- Sample row (to be replaced by dynamic data) -->
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-2 border">1</td>
+          <td class="px-4 py-2 border">A7</td>
+          <td class="px-4 py-2 border">Nairobi - Kisumu</td>
+          <td class="px-4 py-2 border">45</td>
+          <td class="px-4 py-2 border">John Njoroge</td>
+          <td class="px-4 py-2 border">
+            <button class="text-blue-600 hover:underline mr-2">Edit</button>
+            <button class="text-red-600 hover:underline">Delete</button>
+          </td>
+        </tr>
+        <!-- Dynamic rows go here -->
+      </tbody>
+    </table>
+  </div>
+  <script>
+  // Example function to populate fleet data dynamically
+  function loadFleetData() {
+    const fleetData = [
+      { id: 1, busNumber: "A7", route: "Nairobi - Kisumu", capacity: 45, driver: "John Njoroge" },
+      { id: 2, busNumber: "B5", route: "Mombasa - Nairobi", capacity: 50, driver: "Sarah Otieno" }
+    ];
+
+    const tbody = document.getElementById("fleetTableBody");
+    tbody.innerHTML = "";
+
+    fleetData.forEach((fleet, index) => {
+      const row = `
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-2 border">${index + 1}</td>
+          <td class="px-4 py-2 border">${fleet.busNumber}</td>
+          <td class="px-4 py-2 border">${fleet.route}</td>
+          <td class="px-4 py-2 border">${fleet.capacity}</td>
+          <td class="px-4 py-2 border">${fleet.driver}</td>
+          <td class="px-4 py-2 border">
+            <button class="text-blue-600 hover:underline mr-2">Edit</button>
+            <button class="text-red-600 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `;
+      tbody.innerHTML += row;
+    });
+  }
+
+  // Call this function when showing the viewFleetSection
+  // loadFleetData();
+</script>
+</div>
+
+      <!-- Add Route Section -->
+      <div id="addRouteSection" class="section hidden bg-white shadow rounded-lg p-6">
+        <h3 class="text-lg font-bold mb-4">Add New Route</h3>
+        <form id="routeForm" class="space-y-4">
+          <div class="grid md:grid-cols-3 gap-4">
+            <input type="text" id="routeName" placeholder="Route (e.g., Nairobi – Kisumu)" class="border px-3 py-2 rounded" required />
+            <input type="number" id="fare" placeholder="Fare (Ksh)" class="border px-3 py-2 rounded" required />
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Add Route</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Routes Table -->
+      <div id="routesSection" class="section hidden bg-white shadow rounded-lg p-6">
+        <h3 class="text-lg font-bold mb-4">Manage Routes & Fares</h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full table-auto border" id="routesTable">
+            <thead class="bg-gray-200">
+              <tr>
+                <th class="px-4 py-2 border">Route</th>
+                <th class="px-4 py-2 border">Fare (Ksh)</th>
+                <th class="px-4 py-2 border">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="routesTbody">
+              <!-- Routes will be populated here dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Complaints Section -->
+      <div id="complaintsSection" class="section hidden bg-white shadow rounded-lg p-6">
+        <h3 class="text-lg font-bold mb-4">Passenger Complaints</h3>
+        <ul class="list-disc pl-6 space-y-2 text-sm text-gray-700">
+          <!-- Placeholder example -->
+          <li>John Doe: "Bus delayed for 2 hours with no updates."</li>
+          <li>Jane Mugo: "Overcharging for luggage between Kisumu and Nairobi."</li>
+        </ul>
+      </div>
+
+      <!-- Add Employee Section -->
+<div id="addEmployeeSection" class="section hidden bg-white shadow rounded-lg p-6">
+  <h3 class="text-lg font-bold mb-4">Add Employee</h3>
+
+  <form class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Full Name</label>
+      <input type="text" class="mt-1 block w-full border rounded p-2" placeholder="John Doe" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Phone Number</label>
+      <input type="tel" class="mt-1 block w-full border rounded p-2" placeholder="07XXXXXXXX" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">National ID</label>
+      <input type="text" class="mt-1 block w-full border rounded p-2" placeholder="ID Number" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Employee ID</label>
+      <input type="text" class="mt-1 block w-full border rounded p-2" placeholder="EMP001" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Job Title</label>
+      <select class="mt-1 block w-full border rounded p-2">
+        <option>Driver</option>
+        <option>Conductor</option>
+        <option>Mechanic</option>
+        <option>Cleaner</option>
+        <option>Office Admin</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Salary (KES)</label>
+      <input type="number" class="mt-1 block w-full border rounded p-2" placeholder="45000" required>
+    </div>
+
+    <div class="md:col-span-2">
+      <button type="submit" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+        Save Employee
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- View Employees Section -->
+<div id="viewEmployeeSection" class="section hidden bg-white shadow rounded-lg p-6">
+  <h3 class="text-lg font-bold mb-4">View Employees</h3>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full table-auto border">
+      <thead>
+        <tr class="bg-gray-100 text-left">
+          <th class="px-4 py-2 border">#</th>
+          <th class="px-4 py-2 border">Name</th>
+          <th class="px-4 py-2 border">Phone</th>
+          <th class="px-4 py-2 border">ID</th>
+          <th class="px-4 py-2 border">Employee ID</th>
+          <th class="px-4 py-2 border">Job Title</th>
+          <th class="px-4 py-2 border">Salary (KES)</th>
+          <th class="px-4 py-2 border">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="employeeTableBody">
+        <!-- Sample static row -->
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-2 border">1</td>
+          <td class="px-4 py-2 border">John Wanyama</td>
+          <td class="px-4 py-2 border">0712345678</td>
+          <td class="px-4 py-2 border">12345678</td>
+          <td class="px-4 py-2 border">EMP001</td>
+          <td class="px-4 py-2 border">Driver</td>
+          <td class="px-4 py-2 border">50000</td>
+          <td class="px-4 py-2 border">
+            <button class="text-blue-600 hover:underline mr-2">Edit</button>
+            <button class="text-red-600 hover:underline">Delete</button>
+          </td>
+        </tr>
+        <!-- More rows dynamically -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Salary Management Section -->
+<div id="salaryManagementSection" class="section hidden bg-white shadow rounded-lg p-6 space-y-6">
+  <h3 class="text-lg font-bold text-gray-800">Salary Management</h3>
+
+  <!-- Pay Salary Form -->
+  <form class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg shadow-sm">
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Employee ID</label>
+      <input type="text" class="mt-1 block w-full border rounded p-2" placeholder="EMP001" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Employee Name</label>
+      <input type="text" class="mt-1 block w-full border rounded p-2" placeholder="John Doe" required>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Month</label>
+      <select class="mt-1 block w-full border rounded p-2">
+        <option>January</option>
+        <option>February</option>
+        <option>March</option>
+        <option>April</option>
+        <option>May</option>
+        <option>June</option>
+        <option>July</option>
+        <option>August</option>
+        <option>September</option>
+        <option>October</option>
+        <option>November</option>
+        <option>December</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Amount (KES)</label>
+      <input type="number" class="mt-1 block w-full border rounded p-2" placeholder="45000" required>
+    </div>
+
+    <div class="md:col-span-2">
+      <button type="submit" class="bg-green-600 text-white px-6 py-2 mt-4 rounded hover:bg-green-700">
+        Pay Salary
+      </button>
+    </div>
+  </form>
+
+  <!-- Total Salary Paid Summary -->
+  <div class="bg-blue-50 p-4 rounded-lg shadow-sm">
+    <h4 class="text-md font-semibold text-gray-700 mb-2">Total Salaries Paid This Month (August)</h4>
+    <p class="text-2xl font-bold text-blue-600">KES 135,000</p>
+  </div>
+
+  <!-- Salary History Table -->
+  <div>
+    <h4 class="text-md font-semibold text-gray-700 mb-2">Salary Payment History</h4>
+    <div class="overflow-x-auto">
+      <table class="min-w-full table-auto border">
+        <thead>
+          <tr class="bg-gray-100 text-left">
+            <th class="px-4 py-2 border">#</th>
+            <th class="px-4 py-2 border">Employee ID</th>
+            <th class="px-4 py-2 border">Name</th>
+            <th class="px-4 py-2 border">Month</th>
+            <th class="px-4 py-2 border">Amount (KES)</th>
+            <th class="px-4 py-2 border">Date Paid</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Example Rows -->
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-2 border">1</td>
+            <td class="px-4 py-2 border">EMP001</td>
+            <td class="px-4 py-2 border">John Wanyama</td>
+            <td class="px-4 py-2 border">August</td>
+            <td class="px-4 py-2 border">50000</td>
+            <td class="px-4 py-2 border">2025-08-05</td>
+          </tr>
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-2 border">2</td>
+            <td class="px-4 py-2 border">EMP002</td>
+            <td class="px-4 py-2 border">Grace Mwikali</td>
+            <td class="px-4 py-2 border">August</td>
+            <td class="px-4 py-2 border">45000</td>
+            <td class="px-4 py-2 border">2025-08-05</td>
+          </tr>
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-2 border">3</td>
+            <td class="px-4 py-2 border">EMP003</td>
+            <td class="px-4 py-2 border">Kevin Otieno</td>
+            <td class="px-4 py-2 border">August</td>
+            <td class="px-4 py-2 border">40000</td>
+            <td class="px-4 py-2 border">2025-08-06</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+      <!-- Expenses Section -->
+<div id="expensesSection" class="section hidden bg-white shadow rounded-lg p-6">
+  <h3 class="text-lg font-bold mb-4">Manage Expenses</h3>
+
+  <!-- Add Expense Form -->
+  <form onsubmit="addExpense(event)" class="mb-6 space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Amount (KES)</label>
+      <input type="number" id="expenseAmount" required class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Description</label>
+      <input type="text" id="expenseDescription" required class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400" />
+    </div>
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Add Expense</button>
+  </form>
+
+  <!-- Expenses List Table -->
+  <h4 class="text-md font-semibold mb-2">Expense Records</h4>
+  <table class="min-w-full border text-sm">
+    <thead class="bg-gray-100">
+      <tr>
+        <th class="border px-4 py-2 text-left">Date</th>
+        <th class="border px-4 py-2 text-left">Amount (KES)</th>
+        <th class="border px-4 py-2 text-left">Description</th>
+      </tr>
+    </thead>
+    <tbody id="expensesTable" class="text-gray-700">
+      <!-- Dynamic rows go here -->
+    </tbody>
+  </table>
+  <script>
+  const expenses = [];
+
+  function addExpense(event) {
+    event.preventDefault();
+    const amount = document.getElementById("expenseAmount").value;
+    const description = document.getElementById("expenseDescription").value;
+    const date = new Date().toLocaleDateString();
+
+    expenses.push({ date, amount, description });
+
+    // Reset form
+    event.target.reset();
+
+    // Re-render table
+    renderExpenses();
+  }
+
+  function renderExpenses() {
+    const tbody = document.getElementById("expensesTable");
+    tbody.innerHTML = ""; // Clear table
+
+    expenses.forEach((exp, index) => {
+      const row = `
+        <tr>
+          <td class="border px-4 py-2">${exp.date}</td>
+          <td class="border px-4 py-2">KES ${parseFloat(exp.amount).toLocaleString()}</td>
+          <td class="border px-4 py-2">${exp.description}</td>
+        </tr>
+      `;
+      tbody.innerHTML += row;
+    });
+  }
+</script>
+</div>
+
+<!-- GPS Tracking Section -->
+<div id="gpsTrackingSection" class="section hidden">
+  <h2 class="text-2xl font-bold text-gray-800 mb-4">Bus GPS Tracking</h2>
+  
+  <div class="bg-white p-6 rounded shadow space-y-4">
+    <!-- Description -->
+    <p class="text-gray-700">View real-time locations of your buses. Integrate GPS devices or use a tracking API for full functionality.</p>
+    
+    <!-- Map Placeholder -->
+    <div class="w-full h-96 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-lg">
+      Map Loading...
+      <!-- Replace this div with actual map integration using an iframe or JS API -->
+    </div>
+
+    <!-- Example Bus List (can be dynamic) -->
+    <div class="mt-6">
+      <h3 class="text-lg font-semibold text-gray-700 mb-2">Live Bus List</h3>
+      <ul class="space-y-2">
+        <li class="bg-blue-50 p-3 rounded shadow-sm flex justify-between items-center">
+          <span><strong>Bus No:</strong> KCA 456G</span>
+          <span class="text-green-600">Active - Nairobi to Kisumu</span>
+        </li>
+        <li class="bg-blue-50 p-3 rounded shadow-sm flex justify-between items-center">
+          <span><strong>Bus No:</strong> KDG 102R</span>
+          <span class="text-yellow-600">Idle - Parked in Nakuru</span>
+        </li>
+        <li class="bg-blue-50 p-3 rounded shadow-sm flex justify-between items-center">
+          <span><strong>Bus No:</strong> KBT 998B</span>
+          <span class="text-red-600">Offline</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <script>
+  let map;
+
+  function initMap() {
+    map = new google.maps.Map(document.getElementById("map"), {
+      center: { lat: -1.2921, lng: 36.8219 }, // Centered on Nairobi
+      zoom: 7,
+    });
+
+    // Sample bus locations
+    const buses = [
+      {
+        name: "Bus KCA 456G",
+        position: { lat: -0.0917, lng: 34.7679 }, // Kisumu
+        status: "Active",
+      },
+      {
+        name: "Bus KDG 102R",
+        position: { lat: -0.3031, lng: 36.0800 }, // Nakuru
+        status: "Idle",
+      },
+      {
+        name: "Bus KBT 998B",
+        position: { lat: -1.2921, lng: 36.8219 }, // Nairobi
+        status: "Offline",
+      },
+    ];
+
+    // Add markers
+    buses.forEach(bus => {
+      const marker = new google.maps.Marker({
+        position: bus.position,
+        map,
+        title: bus.name,
+      });
+
+      const infoWindow = new google.maps.InfoWindow({
+        content: `<div><strong>${bus.name}</strong><br>Status: ${bus.status}</div>`
+      });
+
+      marker.addListener("click", () => {
+        infoWindow.open(map, marker);
+      });
+    });
+  }
+</script>
+</div>
+
+<!-- Financial Reports Section -->
+<div id="reportsSection" class="section hidden bg-white shadow rounded-lg p-6">
+  <h3 class="text-lg font-bold mb-4">Financial Reports</h3>
+  <p class="text-sm text-gray-700 mb-4">Select a month to view earnings, expenses, and net profit.</p>
+
+  <!-- Month Switch Tabs -->
+  <div class="flex flex-wrap gap-2 mb-4">
+    <button onclick="showMonthReport('july')" class="tab-btn bg-blue-100 text-blue-700 px-3 py-1 rounded hover:bg-blue-200">July</button>
+    <button onclick="showMonthReport('august')" class="tab-btn bg-blue-50 text-blue-700 px-3 py-1 rounded hover:bg-blue-100">August</button>
+    <!-- Add more months here -->
+  </div>
+
+  <!-- Report Summary -->
+  <div id="reportSummary" class="mb-4 text-sm text-gray-800 space-y-1">
+    <p id="revenue"></p>
+    <p id="expenses"></p>
+    <p id="profit"></p>
+  </div>
+
+  <!-- Chart Area -->
+  <div class="max-w-md">
+    <canvas id="monthlyChart"></canvas>
+  </div>
+</div>
+
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const reportData = {
+    july: {
+      revenue: 450000,
+      expenses: 130000,
+      profit: 320000
+    },
+    august: {
+      revenue: 500000,
+      expenses: 150000,
+      profit: 350000
+    }
+    // Add more months here as needed
+  };
+
+  const revenueEl = document.getElementById('revenue');
+  const expensesEl = document.getElementById('expenses');
+  const profitEl = document.getElementById('profit');
+  let chartInstance = null;
+
+  function showMonthReport(month) {
+    const data = reportData[month];
+    revenueEl.textContent = `Total Revenue: KES ${data.revenue.toLocaleString()}`;
+    expensesEl.textContent = `Total Expenses: KES ${data.expenses.toLocaleString()}`;
+    profitEl.textContent = `Net Profit: KES ${data.profit.toLocaleString()}`;
+
+    const chartData = [data.revenue, data.expenses, data.profit];
+    const chartLabels = ['Revenue', 'Expenses', 'Net Profit'];
+
+    if (chartInstance) {
+      chartInstance.destroy();
+    }
+
+    const ctx = document.getElementById('monthlyChart').getContext('2d');
+    chartInstance = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          data: chartData,
+          backgroundColor: ['#3b82f6', '#ef4444', '#10b981']
+        }]
+      }
+    });
+
+    // Highlight active tab
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('bg-blue-200', 'font-bold'));
+    event.target.classList.add('bg-blue-200', 'font-bold');
+  }
+
+  // Show default report
+  document.addEventListener('DOMContentLoaded', () => showMonthReport('july'));
+</script>
+</body>
+</html>
